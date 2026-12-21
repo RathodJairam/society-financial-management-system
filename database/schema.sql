@@ -195,12 +195,18 @@ CREATE TABLE IF NOT EXISTS activities (
   is_cost_related BOOLEAN NOT NULL DEFAULT FALSE,
   estimated_cost DECIMAL(12,2) NOT NULL DEFAULT 0.00,
   status ENUM('PLANNED', 'ONGOING', 'COMPLETED', 'CANCELLED') NOT NULL DEFAULT 'PLANNED',
+  approval_status ENUM('PENDING', 'APPROVED', 'REJECTED') NOT NULL DEFAULT 'PENDING',
+  approved_by INT UNSIGNED NULL,
+  approval_remarks VARCHAR(500) NULL,
+  approved_at DATETIME NULL,
   created_by INT UNSIGNED NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_activities_fy_date (financial_year, activity_date),
   CONSTRAINT fk_activities_user FOREIGN KEY (created_by) REFERENCES users(id)
     ON UPDATE CASCADE ON DELETE RESTRICT,
+  CONSTRAINT fk_activities_approver FOREIGN KEY (approved_by) REFERENCES users(id)
+    ON UPDATE CASCADE ON DELETE SET NULL,
   CONSTRAINT chk_activities_cost CHECK (estimated_cost >= 0)
 ) ENGINE=InnoDB;
 
@@ -325,7 +331,7 @@ CREATE TABLE IF NOT EXISTS expenses (
 CREATE TABLE IF NOT EXISTS budgets (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   financial_year VARCHAR(9) NOT NULL,
-  category_id INT UNSIGNED NOT NULL,
+  category_id INT UNSIGNED NULL,
   allocated_amount DECIMAL(12,2) NOT NULL,
   created_by INT UNSIGNED NOT NULL,
   notes VARCHAR(255),
