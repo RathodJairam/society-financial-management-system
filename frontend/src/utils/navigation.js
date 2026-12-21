@@ -6,6 +6,7 @@ import {
   PiggyBank,
   Receipt,
   Settings,
+  Sparkles,
   UserCircle,
   Users,
   Wallet,
@@ -59,6 +60,12 @@ export const NAV_ITEMS = [
     label: 'Reports',
     path: '/reports',
     icon: BarChart3,
+    allowedRoles: ADMIN_AND_COMMITTEE_ROLES,
+  },
+  {
+    label: 'AI Predictions',
+    path: '/predictions',
+    icon: Sparkles,
     allowedRoles: ADMIN_AND_COMMITTEE_ROLES,
   },
   {

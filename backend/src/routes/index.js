@@ -8,6 +8,7 @@ import familyRoutes from './family.routes.js';
 import flatRoutes from './flat.routes.js';
 import healthRoutes from './health.routes.js';
 import maintenanceRoutes from './maintenance.routes.js';
+import predictionRoutes from './prediction.routes.js';
 import reportRoutes from './report.routes.js';
 import userRoutes from './user.routes.js';
 
@@ -22,6 +23,7 @@ router.use('/families', familyRoutes);
 router.use('/flats', flatRoutes);
 router.use('/health', healthRoutes);
 router.use('/maintenance', maintenanceRoutes);
+router.use('/predictions', predictionRoutes);
 router.use('/reports', reportRoutes);
 router.use('/users', userRoutes);
 

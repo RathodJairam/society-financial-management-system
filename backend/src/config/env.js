@@ -41,6 +41,8 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
   aiServiceUrl: process.env.AI_SERVICE_URL || 'http://localhost:8000',
+  aiInternalApiKey: process.env.AI_INTERNAL_API_KEY || '',
+  aiRequestTimeoutMs: Number(process.env.AI_REQUEST_TIMEOUT_MS) || 10000,
   db: {
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT) || 3306,
