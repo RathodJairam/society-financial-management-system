@@ -12,6 +12,7 @@ const BudgetsPage = lazy(() => import('../pages/BudgetsPage').then((m) => ({ def
 const DashboardPage = lazy(() => import('../pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const ExpensesPage = lazy(() => import('../pages/ExpensesPage').then((m) => ({ default: m.ExpensesPage })));
 const FlatsFamiliesPage = lazy(() => import('../pages/FlatsFamiliesPage').then((m) => ({ default: m.FlatsFamiliesPage })));
+const IntelligencePage = lazy(() => import('../pages/IntelligencePage').then((m) => ({ default: m.IntelligencePage })));
 const MaintenancePage = lazy(() => import('../pages/MaintenancePage').then((m) => ({ default: m.MaintenancePage })));
 const MyMaintenancePage = lazy(() => import('../pages/MyMaintenancePage').then((m) => ({ default: m.MyMaintenancePage })));
 const PlaceholderPage = lazy(() => import('../pages/PlaceholderPage').then((m) => ({ default: m.PlaceholderPage })));
@@ -44,6 +45,7 @@ export function AppRoutes() {
                 <Route path="/budgets" element={<BudgetsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
                 <Route path="/predictions" element={<PredictionsPage />} />
+                <Route path="/intelligence" element={<IntelligencePage />} />
               </Route>
 
               {/* Admin-Only Routes */}

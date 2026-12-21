@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarClock,
   LayoutDashboard,
+  Lightbulb,
   PiggyBank,
   Receipt,
   Settings,
@@ -66,6 +67,12 @@ export const NAV_ITEMS = [
     label: 'AI Predictions',
     path: '/predictions',
     icon: Sparkles,
+    allowedRoles: ADMIN_AND_COMMITTEE_ROLES,
+  },
+  {
+    label: 'Financial Intelligence',
+    path: '/intelligence',
+    icon: Lightbulb,
     allowedRoles: ADMIN_AND_COMMITTEE_ROLES,
   },
   {
