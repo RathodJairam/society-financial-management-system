@@ -1,0 +1,217 @@
+dataset_label,expense_year,expense_month,period,financial_year,category_id,category_name,transaction_count,amount_paid,is_one_time_spike,notes
+DEMO_TEST,2023,4,2023-04,2023-2024,1,Electricity & Water,1,23449.46,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,4,2023-04,2023-2024,2,Security Services,1,29649.70,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,4,2023-04,2023-2024,3,Lift & Generator Maintenance,1,5251.61,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,4,2023-04,2023-2024,4,Housekeeping & Sanitation,1,14447.43,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,4,2023-04,2023-2024,5,Repairs & Civil Work,1,5244.31,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,4,2023-04,2023-2024,6,Society Events & Activities,1,902.38,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,1,Electricity & Water,1,24390.91,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,2,Security Services,1,29386.25,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,3,Lift & Generator Maintenance,1,5155.88,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,4,Housekeeping & Sanitation,1,13877.13,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,5,Repairs & Civil Work,1,6078.56,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,5,2023-05,2023-2024,6,Society Events & Activities,1,3312.20,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,1,Electricity & Water,1,25089.02,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,2,Security Services,1,29286.30,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,3,Lift & Generator Maintenance,1,4726.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,4,Housekeeping & Sanitation,1,12787.54,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,5,Repairs & Civil Work,1,10111.95,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,6,2023-06,2023-2024,6,Society Events & Activities,1,3459.97,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,1,Electricity & Water,1,18986.65,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,2,Security Services,1,28826.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,3,Lift & Generator Maintenance,1,5639.03,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,4,Housekeeping & Sanitation,1,12283.61,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,5,Repairs & Civil Work,1,8955.49,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,7,2023-07,2023-2024,6,Society Events & Activities,1,2736.33,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,1,Electricity & Water,1,20457.45,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,2,Security Services,1,28530.75,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,3,Lift & Generator Maintenance,1,5503.19,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,4,Housekeeping & Sanitation,1,13652.45,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,5,Repairs & Civil Work,1,11436.12,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,8,2023-08,2023-2024,6,Society Events & Activities,1,1308.10,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,9,2023-09,2023-2024,1,Electricity & Water,1,20109.20,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,9,2023-09,2023-2024,2,Security Services,1,27754.79,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,9,2023-09,2023-2024,3,Lift & Generator Maintenance,1,3273.04,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,9,2023-09,2023-2024,4,Housekeeping & Sanitation,1,12942.89,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,9,2023-09,2023-2024,5,Repairs & Civil Work,2,31772.72,1,DEMO_TEST one-time waterproofing/civil repair
+DEMO_TEST,2023,9,2023-09,2023-2024,6,Society Events & Activities,1,3113.41,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,1,Electricity & Water,1,20402.83,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,2,Security Services,1,28157.97,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,3,Lift & Generator Maintenance,1,5934.19,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,4,Housekeeping & Sanitation,1,12735.70,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,5,Repairs & Civil Work,1,5590.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,10,2023-10,2023-2024,6,Society Events & Activities,1,7223.49,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,1,Electricity & Water,1,19663.07,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,2,Security Services,1,29814.63,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,3,Lift & Generator Maintenance,1,5876.61,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,4,Housekeeping & Sanitation,1,14112.03,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,5,Repairs & Civil Work,1,7252.39,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,11,2023-11,2023-2024,6,Society Events & Activities,1,7966.64,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,1,Electricity & Water,1,16262.42,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,2,Security Services,1,29449.58,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,3,Lift & Generator Maintenance,1,5167.52,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,4,Housekeeping & Sanitation,1,14524.43,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,5,Repairs & Civil Work,1,5314.75,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2023,12,2023-12,2023-2024,6,Society Events & Activities,1,4472.18,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,1,Electricity & Water,1,16077.93,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,2,Security Services,1,29780.53,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,3,Lift & Generator Maintenance,1,6219.76,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,4,Housekeeping & Sanitation,1,15596.20,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,5,Repairs & Civil Work,1,7020.02,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,1,2024-01,2023-2024,6,Society Events & Activities,1,5522.24,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,1,Electricity & Water,1,19794.15,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,2,Security Services,1,30825.60,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,3,Lift & Generator Maintenance,1,4678.27,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,4,Housekeeping & Sanitation,1,14167.96,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,5,Repairs & Civil Work,1,8046.37,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,2,2024-02,2023-2024,6,Society Events & Activities,1,1100.69,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,3,2024-03,2023-2024,1,Electricity & Water,1,20093.65,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,3,2024-03,2023-2024,2,Security Services,1,31268.24,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,3,2024-03,2023-2024,3,Lift & Generator Maintenance,1,23572.51,1,DEMO_TEST one-time lift/generator overhaul
+DEMO_TEST,2024,3,2024-03,2023-2024,4,Housekeeping & Sanitation,1,15369.84,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,3,2024-03,2023-2024,5,Repairs & Civil Work,1,7270.22,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,3,2024-03,2023-2024,6,Society Events & Activities,1,4504.27,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,1,Electricity & Water,1,26822.35,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,2,Security Services,1,30742.09,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,3,Lift & Generator Maintenance,1,5406.22,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,4,Housekeeping & Sanitation,1,14067.28,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,5,Repairs & Civil Work,1,8130.00,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,4,2024-04,2024-2025,6,Society Events & Activities,1,1919.85,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,1,Electricity & Water,1,25897.18,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,2,Security Services,1,31336.03,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,3,Lift & Generator Maintenance,1,5263.20,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,4,Housekeeping & Sanitation,1,14442.52,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,5,Repairs & Civil Work,1,2026.67,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,5,2024-05,2024-2025,6,Society Events & Activities,1,1470.77,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,1,Electricity & Water,1,25280.42,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,2,Security Services,1,30789.46,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,3,Lift & Generator Maintenance,1,6655.12,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,4,Housekeeping & Sanitation,1,14534.30,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,5,Repairs & Civil Work,1,11015.00,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,6,2024-06,2024-2025,6,Society Events & Activities,1,2611.17,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,1,Electricity & Water,1,22335.59,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,2,Security Services,1,30726.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,3,Lift & Generator Maintenance,1,5918.27,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,4,Housekeeping & Sanitation,1,13546.32,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,5,Repairs & Civil Work,1,12499.95,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,7,2024-07,2024-2025,6,Society Events & Activities,1,2817.94,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,1,Electricity & Water,1,22703.11,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,2,Security Services,1,29942.89,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,3,Lift & Generator Maintenance,1,7153.10,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,4,Housekeeping & Sanitation,1,14013.04,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,5,Repairs & Civil Work,1,14089.73,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,8,2024-08,2024-2025,6,Society Events & Activities,1,2593.61,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,1,Electricity & Water,1,20053.97,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,2,Security Services,1,29266.83,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,3,Lift & Generator Maintenance,1,5590.33,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,4,Housekeeping & Sanitation,1,15541.57,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,5,Repairs & Civil Work,1,12453.52,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,9,2024-09,2024-2025,6,Society Events & Activities,1,3125.00,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,1,Electricity & Water,1,17218.60,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,2,Security Services,1,30601.69,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,3,Lift & Generator Maintenance,1,6183.08,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,4,Housekeeping & Sanitation,1,13996.75,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,5,Repairs & Civil Work,1,4909.75,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,10,2024-10,2024-2025,6,Society Events & Activities,1,8061.92,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,11,2024-11,2024-2025,1,Electricity & Water,1,23919.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,11,2024-11,2024-2025,2,Security Services,1,29990.59,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,11,2024-11,2024-2025,3,Lift & Generator Maintenance,1,5549.75,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,11,2024-11,2024-2025,4,Housekeeping & Sanitation,1,15858.64,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,11,2024-11,2024-2025,5,Repairs & Civil Work,2,29350.97,1,DEMO_TEST one-time waterproofing/civil repair
+DEMO_TEST,2024,11,2024-11,2024-2025,6,Society Events & Activities,1,7784.17,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,1,Electricity & Water,1,18900.44,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,2,Security Services,1,30455.23,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,3,Lift & Generator Maintenance,1,6164.96,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,4,Housekeeping & Sanitation,1,13971.83,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,5,Repairs & Civil Work,1,8322.44,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2024,12,2024-12,2024-2025,6,Society Events & Activities,1,2552.86,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,1,Electricity & Water,1,22520.69,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,2,Security Services,1,31948.15,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,3,Lift & Generator Maintenance,1,7154.87,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,4,Housekeeping & Sanitation,1,14193.35,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,5,Repairs & Civil Work,1,6148.79,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,1,2025-01,2024-2025,6,Society Events & Activities,1,5420.83,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,1,Electricity & Water,1,21783.55,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,2,Security Services,1,31227.77,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,3,Lift & Generator Maintenance,1,6980.93,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,4,Housekeeping & Sanitation,1,16046.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,5,Repairs & Civil Work,1,9833.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,2,2025-02,2024-2025,6,Society Events & Activities,1,3221.15,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,1,Electricity & Water,1,21803.31,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,2,Security Services,1,32162.91,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,3,Lift & Generator Maintenance,1,5367.47,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,4,Housekeeping & Sanitation,1,15847.86,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,5,Repairs & Civil Work,1,6080.77,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,3,2025-03,2024-2025,6,Society Events & Activities,1,4413.24,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,1,Electricity & Water,1,27003.16,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,2,Security Services,1,32654.27,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,3,Lift & Generator Maintenance,1,5143.29,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,4,Housekeeping & Sanitation,1,15361.36,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,5,Repairs & Civil Work,1,7119.53,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,4,2025-04,2025-2026,6,Society Events & Activities,1,3351.56,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,1,Electricity & Water,1,30476.96,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,2,Security Services,1,32199.76,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,3,Lift & Generator Maintenance,1,5455.07,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,4,Housekeeping & Sanitation,1,15994.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,5,Repairs & Civil Work,1,7724.87,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,5,2025-05,2025-2026,6,Society Events & Activities,1,3067.49,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,6,2025-06,2025-2026,1,Electricity & Water,1,27218.74,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,6,2025-06,2025-2026,2,Security Services,1,32540.03,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,6,2025-06,2025-2026,3,Lift & Generator Maintenance,1,24305.92,1,DEMO_TEST one-time lift/generator overhaul
+DEMO_TEST,2025,6,2025-06,2025-2026,4,Housekeeping & Sanitation,1,16044.85,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,6,2025-06,2025-2026,5,Repairs & Civil Work,1,14112.96,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,6,2025-06,2025-2026,6,Society Events & Activities,1,3188.35,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,1,Electricity & Water,1,22738.43,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,2,Security Services,1,32782.13,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,3,Lift & Generator Maintenance,1,6368.58,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,4,Housekeeping & Sanitation,1,15040.56,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,5,Repairs & Civil Work,1,11628.83,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,7,2025-07,2025-2026,6,Society Events & Activities,1,3989.49,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,1,Electricity & Water,1,22609.94,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,2,Security Services,1,31558.16,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,3,Lift & Generator Maintenance,1,7052.60,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,4,Housekeeping & Sanitation,1,14758.77,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,5,Repairs & Civil Work,1,7656.55,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,8,2025-08,2025-2026,6,Society Events & Activities,1,2939.48,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,1,Electricity & Water,1,22927.58,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,2,Security Services,1,30859.49,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,3,Lift & Generator Maintenance,1,6822.51,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,4,Housekeeping & Sanitation,1,15721.18,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,5,Repairs & Civil Work,1,9338.52,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,9,2025-09,2025-2026,6,Society Events & Activities,1,3151.40,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,1,Electricity & Water,1,22386.23,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,2,Security Services,1,30571.01,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,3,Lift & Generator Maintenance,1,6573.44,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,4,Housekeeping & Sanitation,1,15302.37,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,5,Repairs & Civil Work,1,5160.38,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,10,2025-10,2025-2026,6,Society Events & Activities,1,9110.65,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,11,2025-11,2025-2026,1,Electricity & Water,1,23620.95,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,11,2025-11,2025-2026,2,Security Services,1,31577.33,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,11,2025-11,2025-2026,3,Lift & Generator Maintenance,1,6643.66,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,11,2025-11,2025-2026,4,Housekeeping & Sanitation,1,16450.43,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,11,2025-11,2025-2026,5,Repairs & Civil Work,2,29274.63,1,DEMO_TEST one-time waterproofing/civil repair
+DEMO_TEST,2025,11,2025-11,2025-2026,6,Society Events & Activities,1,9030.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,1,Electricity & Water,1,20226.81,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,2,Security Services,1,33879.61,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,3,Lift & Generator Maintenance,1,5083.27,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,4,Housekeeping & Sanitation,1,16490.99,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,5,Repairs & Civil Work,1,6211.26,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2025,12,2025-12,2025-2026,6,Society Events & Activities,1,2639.82,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,1,Electricity & Water,1,23388.14,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,2,Security Services,1,33114.31,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,3,Lift & Generator Maintenance,1,8298.51,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,4,Housekeeping & Sanitation,1,15838.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,5,Repairs & Civil Work,1,7698.63,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,1,2026-01,2025-2026,6,Society Events & Activities,1,5048.24,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,1,Electricity & Water,1,19363.70,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,2,Security Services,1,33628.10,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,3,Lift & Generator Maintenance,1,6518.51,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,4,Housekeeping & Sanitation,1,16639.11,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,5,Repairs & Civil Work,1,2338.94,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,2,2026-02,2025-2026,6,Society Events & Activities,1,4562.22,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,1,Electricity & Water,1,23132.80,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,2,Security Services,1,34881.24,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,3,Lift & Generator Maintenance,1,6042.67,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,4,Housekeeping & Sanitation,1,16857.41,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,5,Repairs & Civil Work,1,13975.37,0,DEMO_TEST regular monthly expense
+DEMO_TEST,2026,3,2026-03,2025-2026,6,Society Events & Activities,1,1992.24,0,DEMO_TEST regular monthly expense

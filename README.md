@@ -1,146 +1,131 @@
 # Society Financial Management System with AI-Based Future Expense Prediction
 
-A third-year CSE mini project for transparent, role-based apartment society financial management with an upcoming AI-based future expense prediction service.
+A third-year CSE mini project delivering transparent, role-based apartment society financial management (maintenance billing, late fees, Maker-Checker expense approvals, budgets, and April–March reporting) integrated with an AI-based future expense prediction service.
 
-## Current Status: Phase 4.10 — Full-Stack Integration & QA Complete
+## Project Completion Status: Phase 5.7 — Complete
 
-Completed phases:
-- **Phase 1:** Project setup (React/Vite, Express, FastAPI skeleton, MySQL folder, Git)
-- **Phase 2:** Normalized 16-table MySQL schema, seed data, ERD, and data dictionary
-- **Phase 3.1–3.10:** Modular Express APIs (MySQL pool, JWT + bcryptjs auth, DB-backed RBAC, Users, Flats/Families, Maintenance, Expenses/Invoices/Maker-Checker, Activities/Budgets, Dashboard/Reports)
-- **Phase 4.1–4.9:** React frontend integration (Auth, Live Dashboard, Users/Flats/Families, Maintenance, Expenses & Approvals, Activities & Budgets, Reports & Analytics, Resident Portal)
-- **Phase 4.10:** End-to-end integration testing, security audit, and documentation
+- **Phase 1–2:** Project setup, normalized 16-table MySQL schema, seed data, ERD, and data dictionary
+- **Phase 3.1–3.10:** Modular Express APIs (MySQL pool, JWT + `bcryptjs` auth, DB-backed RBAC, Users, Flats/Families, Maintenance, Expenses/Invoices/Maker-Checker, Activities/Budgets, Dashboard/Reports)
+- **Phase 4.1–4.10:** React frontend integration (Auth, Live Dashboard, Management modules, Reports & Analytics, Resident Portal, QA)
+- **Phase 5.1–5.7:** AI Expense Prediction (data sufficiency & migration, stateless FastAPI ML pipeline, secure Node.js ↔ FastAPI integration, React AI Predictions dashboard, route-level optimization & final QA)
 
-> **Next Phase:** Phase 5 — AI-Based Future Expense Prediction (FastAPI + scikit-learn).
+---
 
-## Technology Stack
+## Problem Statement & Objectives
+
+Apartment societies often struggle with opaque spreadsheets, delayed maintenance tracking, unverified expense approvals, and reactive budgeting. This system provides:
+- Automated monthly maintenance billing (due on the 10th, ₹100 late fee, partial payment & defaulter tracking).
+- Maker-Checker approval workflow for expense requests and society activities.
+- April–March financial-year budgeting, utilization alerts, and 6-year YoY comparisons.
+- Role-specific portals (`ADMIN`, `TREASURER`, `COMMITTEE_MEMBER`, `RESIDENT`).
+- Honest, data-sufficiency-aware future expense forecasting (`1`, `3`, and `6` months).
+
+---
+
+## Technology Stack & Architecture
 
 | Layer | Technology | Port |
 |---|---|---|
 | Frontend | React.js + Vite + Tailwind CSS v4 + Recharts + Axios | `5173` |
 | Backend | Node.js + Express.js (ES Modules) + `mysql2/promise` + JWT + `bcryptjs` | `5001` |
-| Database | MySQL (`society_financial_db`, app user `society_app`) | `3306` |
-| AI Service | Python 3 + FastAPI + Uvicorn (skeleton ready for Phase 5) | `8000` |
-
-## Folder Structure
+| Database | MySQL (`society_financial_db`, dedicated user `society_app`) | `3306` |
+| AI Service | Python 3 + FastAPI + Uvicorn + Pandas + NumPy + Scikit-learn | `8000` |
 
 ```text
-society-financial-management/
-├── frontend/               # React + Vite + Tailwind CSS web application
-│   └── src/
-│       ├── components/     # Reusable UI, layout, and common components
-│       ├── context/        # AuthContext (sessionStorage JWT handling)
-│       ├── layouts/        # MainLayout (sidebar + topbar)
-│       ├── pages/          # Feature pages (Admin, Committee, Resident)
-│       ├── routes/         # ProtectedRoute, RoleRoute, AppRoutes
-│       ├── services/       # Centralized Axios API client & domain services
-│       └── utils/          # Roles, navigation, formatters, CSV export, FY helper
-├── backend/                # Modular Node.js + Express REST API
-│   └── src/
-│       ├── config/         # env.js (startup validation), db.js (MySQL pool)
-│       ├── controllers/    # HTTP request/response handlers
-│       ├── middleware/     # JWT auth, DB-backed RBAC, centralized error handler
-│       ├── models/         # Parameterized MySQL queries
-│       ├── routes/         # Modular Express routers mounted under /api
-│       ├── services/       # Business logic, transactions, Maker-Checker rules
-│       ├── utils/          # ApiError, asyncHandler, JWT, password, FY helpers
-│       └── validators/     # Input validation middleware
-├── ai-service/             # Python + FastAPI service (health check; ML pending)
-├── database/               # schema.sql, seed.sql, README.md, data dictionary
-├── docs/                   # ER diagram (Mermaid) and project documentation
-└── README.md
+React Frontend (:5173)
+   │  JWT Bearer Token (sessionStorage)
+   ▼
+Node.js + Express Backend (:5001) ◄──► MySQL (:3306) [Authoritative Data + RBAC + Audit Logs]
+   │  HTTP POST + X-Internal-API-Key (timeout-protected)
+   ▼
+Python + FastAPI AI Service (:8000) [Stateless ML Pipeline — No direct DB access]
 ```
 
-## Database Setup
+---
 
-1. Ensure MySQL is running locally.
-2. Follow [`database/README.md`](database/README.md) to create `society_financial_db` and the dedicated `society_app` user (do not use `root` in `.env`).
-3. Apply `database/schema.sql` (16 normalized tables, 27 foreign keys, 2 triggers).
-4. Optionally load `database/seed.sql` for sample data. (Seed users use placeholder hashes; set a local password securely before logging in.)
+## AI Expense Prediction Design
 
-## Environment Configuration
+- **Authoritative Source:** Aggregates `amount_paid` from `expenses` only (excludes `PENDING`, `APPROVED`, and `REJECTED` `expense_requests`).
+- **Missing vs Zero Months:** Missing months are explicitly marked `MISSING` (`null`) and never silently zero-filled.
+- **Models Implemented:** `HistoricalAverage`, `MovingAverage3M`, `LinearRegression`, `RidgeRegression`, and seasonal (`sin`/`cos` month-of-year) variants.
+- **Time-Based Evaluation:** Expanding-window 1-step-ahead validation (`MAE`, `RMSE`, zero-safe `MAPE`). Random splitting is strictly avoided.
+- **Data Sufficiency Rules:**
+  - `0` or `1–5` recorded months (or `< 6` trailing continuous): **`INSUFFICIENT`** — returns warnings and `persisted: false`; never fabricates forecasts.
+  - `6–11` continuous months: Baseline / Moving Average (`LOW` confidence).
+  - `12–23` continuous months: Linear / Ridge Regression evaluated vs baseline (`LOW` confidence).
+  - `24+` continuous months: Seasonal Regression evaluated vs baseline (`MEDIUM` confidence cap).
+- **DEMO_TEST vs ACTUAL:** `ai-service/data/demo_expenses.csv` (36 months, seed `42`) is strictly isolated for offline ML evaluation (`DEMO_TEST`) and is never written to MySQL or shown as actual society accuracy.
+- **Persistence:** Valid `ACTUAL` runs are persisted transactionally in `expense_predictions` under a UUID `run_id` with an `audit_logs` entry. Legacy seeded rows (`run_id IS NULL`) remain preserved and excluded from `/latest` and `/history`.
 
-Copy each `.env.example` to `.env` and fill in your local values. **Never commit `.env` files or expose real secrets.**
+---
 
-- **Backend (`backend/.env`):** `PORT` (`5001`), `NODE_ENV`, `CORS_ORIGIN` (`http://localhost:5173`), `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `AI_SERVICE_URL`.
-- **Frontend (`frontend/.env`):** `VITE_API_BASE_URL=http://localhost:5001/api`.
-- **AI Service (`ai-service/.env`):** Service configuration placeholders.
+## Setup Instructions
 
-## Starting the Services
+### Prerequisites
+- Node.js (v18+), npm, Python 3.10+, MySQL 8+, Git
 
+### 1. Database Setup
+1. Start MySQL and follow [`database/README.md`](database/README.md) to create `society_financial_db` and the dedicated `society_app` user.
+2. Apply `database/schema.sql`, optional `database/seed.sql`, and `database/migrations/phase5_2_up.sql`.
+
+### 2. Environment Variables & Internal API Key
+Copy `.env.example` to `.env` in `backend/`, `frontend/`, and `ai-service/`. **Never commit `.env` files.**
+- Generate a strong shared secret (e.g., `openssl rand -hex 32`) and set the **same** `AI_INTERNAL_API_KEY` in both `backend/.env` and `ai-service/.env`.
+- Backend (`backend/.env`): `PORT=5001`, `CORS_ORIGIN=http://localhost:5173`, `DB_*`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `AI_SERVICE_URL=http://localhost:8000`, `AI_INTERNAL_API_KEY`, `AI_REQUEST_TIMEOUT_MS=10000`.
+- Frontend (`frontend/.env`): `VITE_API_BASE_URL=http://localhost:5001/api`.
+- AI Service (`ai-service/.env`): `PORT=8000`, `ENV=development`, `AI_INTERNAL_API_KEY`.
+
+### 3. Start Services
 ```bash
-# 1. Backend API (http://localhost:5001)
-cd backend
-npm install
-npm run dev
-
-# 2. Frontend UI (http://localhost:5173)
-cd frontend
-npm install
-npm run dev
-
-# 3. AI Service skeleton (http://localhost:8000)
+# 1. AI Service (http://localhost:8000)
 cd ai-service
-python3 -m venv venv
-source venv/bin/activate
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
+
+# 2. Backend API (http://localhost:5001)
+cd backend
+npm install && npm run dev
+
+# 3. Frontend UI (http://localhost:5173)
+cd frontend
+npm install && npm run dev
 ```
 
-Health checks:
-- Backend: `GET http://localhost:5001/api/health`
-- Database: `GET http://localhost:5001/api/health/db`
-- AI Service: `GET http://localhost:8000/health`
+---
 
-## Roles & Permissions
+## Roles & Prediction API Documentation
 
-Authorization is enforced in the backend by querying the user's current role and active status from MySQL on every protected request (not only from the JWT payload).
-
-| Role | Capabilities |
-|---|---|
-| `ADMIN` | Full access: users, roles, flats, families, maintenance, expenses, approvals (except self), activities, budgets, dashboard, reports |
-| `TREASURER` | Financial operations: maintenance dues/payments, expense requests/invoices/payments, activities, budgets, dashboard, reports (read-only flats/families; no user management) |
-| `COMMITTEE_MEMBER` | Read-only financial dashboards, reports, budgets, maintenance, and Maker-Checker approval/rejection of requests & activities created by others |
-| `RESIDENT` | Resident portal only: personal profile & linked flat/family details, own maintenance dues & payment history, approved society activities (no cost/internal remarks) |
-
-## API Overview
-
-| Module | Base Path | Key Endpoints |
+| Endpoint | Roles | Description |
 |---|---|---|
-| Health | `/api/health` | `GET /`, `GET /db` |
-| Auth | `/api/auth` | `POST /login`, `GET /me` |
-| Users | `/api/users` | `POST /`, `GET /`, `GET /:id`, `PUT /:id`, `PATCH /:id/role`, `PATCH /:id/status` |
-| Flats | `/api/flats` | `POST /`, `GET /`, `GET /:id`, `PUT /:id` |
-| Families | `/api/families` | `POST /`, `GET /`, `GET /:id`, `PUT /:id`, `PATCH /:id/status` |
-| Maintenance | `/api/maintenance` | `POST /generate`, `GET /dues`, `GET /dues/:id`, `GET /family/:familyId`, `GET /family/:familyId/payments`, `POST /payments`, `GET /payments`, `GET /summary`, `GET /defaulters` |
-| Expenses | `/api/expenses` | `GET/POST /categories`, `GET/POST /vendors`, `POST/GET/PUT /requests`, `POST/GET /requests/:id/invoices`, `POST /requests/:id/approve`, `POST /requests/:id/reject`, `POST /requests/:id/pay`, `GET /`, `GET /:id`, `GET /summary` |
-| Activities | `/api/activities` | `GET /society` (resident-safe), `POST/GET/PUT /`, `GET /:id`, `POST /:id/approve`, `POST /:id/reject`, `PATCH /:id/status` |
-| Budgets | `/api/budgets` | `POST/GET/PUT /`, `GET /:id`, `GET /summary`, `GET /:id/utilization` |
-| Dashboard | `/api/dashboard` | `GET /overview`, `GET /monthly-report`, `GET /expense-analytics`, `GET /maintenance-analytics`, `GET /budget-analytics`, `GET /recent-transactions` |
-| Reports | `/api/reports` | `GET /yearly-comparison` |
+| `GET /api/predictions/data-summary` | `ADMIN`, `TREASURER`, `COMMITTEE_MEMBER` | Historical counts, missing months, category sufficiency |
+| `GET /api/predictions/historical-monthly` | `ADMIN`, `TREASURER`, `COMMITTEE_MEMBER` | Monthly actual series (`?financialYear=YYYY-YYYY&categoryId=`) |
+| `POST /api/predictions/generate` | `ADMIN`, `TREASURER` | Body: `{"horizonMonths": 1 \| 3 \| 6}`. Calls FastAPI (`ACTUAL`) |
+| `GET /api/predictions/latest` | `ADMIN`, `TREASURER`, `COMMITTEE_MEMBER` | Latest persisted actual run (`?horizon=1\|3\|6`) |
+| `GET /api/predictions/history` | `ADMIN`, `TREASURER`, `COMMITTEE_MEMBER` | Paginated saved runs (`?page=1&limit=10`) |
 
-## Key Business Rules
+`RESIDENT` receives `403 Forbidden` on all `/api/predictions/*` routes. See [`backend/README.md`](backend/README.md) and [`ai-service/README.md`](ai-service/README.md) for service-specific details.
 
-- **Financial Year:** April to March (`YYYY-YYYY`, e.g., `2026-2027`).
-- **Maintenance:** Due on the 10th of each month; ₹100 late fee applied for delayed payments; supports partial payments while preventing overpayments and duplicate monthly dues.
-- **Maker-Checker:** Creators of expense requests or activities cannot approve or reject their own submissions; only approved requests can be recorded as expenses.
-- **Audit Trail:** Critical financial, user, flat, family, activity, and budget mutations are recorded in `audit_logs`.
+---
 
 ## Verification Commands
 
 ```bash
-# Backend syntax check
-cd backend && find src -name "*.js" -exec node --check {} \;
+# Backend syntax & integration tests
+cd backend && find src -name "*.js" -exec node --check {} \; && node --test tests/prediction.integration.test.js
 
-# Frontend lint and production build
+# AI service unit & auth tests
+cd ai-service && venv/bin/python -m unittest discover -s tests -v
+
+# Frontend lint & production build
 cd frontend && npm run lint && npm run build
 ```
 
+---
+
 ## Known Limitations
 
-- **AI Prediction:** Only the FastAPI health-check skeleton is implemented; ML expense forecasting belongs to Phase 5.
-- **Invoice Uploads:** The backend stores invoice metadata and file paths only (no binary multipart upload endpoint yet).
-- **Resident Profile Editing & Announcements:** Resident profiles are read-only; updates are managed by `ADMIN`. No society announcements table/API exists.
-- **Settings Page:** `/settings` is currently a placeholder route for `ADMIN`.
-- **Recent Transactions:** `GET /api/dashboard/recent-transactions` spans all years without a financial-year filter.
-- **Browser Testing:** Visual UI verification of all pages, charts, modals, print layouts, and responsive breakpoints should be performed manually in a browser.
+- The live `expenses` table currently holds 6 sparse records across 57 months, so `ACTUAL` predictions return `INSUFFICIENT` (`persisted: false`) until continuous monthly expense data accumulates.
+- Invoice uploads store metadata and file paths only (no binary multipart file upload).
+- Resident profiles are read-only (managed by `ADMIN`); `/settings` is a placeholder page.
+- Visual browser verification across desktop/tablet/mobile viewports should be performed manually at `http://localhost:5173`.
