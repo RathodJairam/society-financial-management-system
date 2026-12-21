@@ -1,3 +1,5 @@
+# society-financial-management-system
+To confirm, type "RathodJairam/society-financial-management-system" in the box below
 # Society Financial Management System with AI-Based Future Expense Prediction
 
 A third-year CSE mini project built with a modern full-stack architecture:
