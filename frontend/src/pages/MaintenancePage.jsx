@@ -22,7 +22,7 @@ import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   fetchMaintenanceDefaulters,
   fetchMaintenanceDueById,
@@ -207,19 +207,43 @@ export function MaintenancePage() {
   }, [defaultersPage, selectedFy]);
 
   useEffect(() => {
-    loadSummary();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadSummary();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadSummary]);
 
   useEffect(() => {
-    loadDues();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadDues();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadDues]);
 
   useEffect(() => {
-    loadPayments();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadPayments();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadPayments]);
 
   useEffect(() => {
-    loadDefaulters();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadDefaulters();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadDefaulters]);
 
   function refreshAll() {

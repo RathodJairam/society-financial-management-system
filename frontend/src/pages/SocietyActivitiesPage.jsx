@@ -34,7 +34,13 @@ export function SocietyActivitiesPage() {
   }, []);
 
   useEffect(() => {
-    loadActivities();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadActivities();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadActivities]);
 
   return (

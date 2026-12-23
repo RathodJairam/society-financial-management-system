@@ -33,7 +33,7 @@ import { ModelComparison } from '../components/predictions/ModelComparison';
 import { PredictionExplanation } from '../components/predictions/PredictionExplanation';
 import { PredictionHistory } from '../components/predictions/PredictionHistory';
 import { Card } from '../components/ui/Card';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   fetchActualVsPredicted,
   fetchHistoricalMonthlyExpenses,
@@ -124,7 +124,13 @@ export function PredictionsPage() {
   }, []);
 
   useEffect(() => {
-    loadAll(horizon, historyPage);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAll(horizon, historyPage);
+    });
+    return () => {
+      active = false;
+    };
   }, [horizon, historyPage, loadAll]);
 
   const handleGenerate = async () => {

@@ -1,6 +1,6 @@
 import { config, validateEnv } from './config/env.js';
 import app from './app.js';
-import { closeDbPool } from './config/db.js';
+import { checkDbConnection, closeDbPool } from './config/db.js';
 import { startSchedulers, stopSchedulers } from './services/scheduler.service.js';
 
 try {
@@ -10,9 +10,26 @@ try {
   process.exit(1);
 }
 
-const server = app.listen(config.port, () => {
+const server = app.listen(config.port, async () => {
   console.log(`Backend server running on http://localhost:${config.port} (${config.nodeEnv})`);
+  try {
+    await checkDbConnection();
+    console.log(`MySQL connected (${config.db.name} at ${config.db.host}:${config.db.port})`);
+  } catch (dbErr) {
+    console.error(`Startup MySQL check failed (${config.db.name}): ${dbErr.message}`);
+  }
   startSchedulers();
+});
+
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(
+      `Startup error: Port ${config.port} is already in use. Stop the existing process or set a different PORT in backend/.env.`
+    );
+  } else {
+    console.error(`Server startup error: ${err.message}`);
+  }
+  process.exit(1);
 });
 
 let isShuttingDown = false;
@@ -42,3 +59,11 @@ async function shutdown(signal) {
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('unhandledRejection', (reason) => {
+  const msg = reason instanceof Error ? reason.message : String(reason);
+  console.error(`Unhandled promise rejection: ${msg}`);
+});
+process.on('uncaughtException', (err) => {
+  console.error(`Uncaught exception: ${err.message}`);
+  shutdown('uncaughtException');
+});

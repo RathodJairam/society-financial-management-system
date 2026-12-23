@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import cors from 'cors';
 import express from 'express';
 import { config } from './config/env.js';
@@ -14,6 +15,13 @@ if (config.nodeEnv === 'production') {
 
 // Core security & request-parsing middleware
 app.disable('x-powered-by');
+app.use((req, res, next) => {
+  const incomingId = req.headers['x-request-id'];
+  const requestId = typeof incomingId === 'string' && incomingId.trim() ? incomingId.trim().slice(0, 64) : crypto.randomUUID();
+  req.requestId = requestId;
+  res.setHeader('X-Request-Id', requestId);
+  next();
+});
 app.use(securityHeaders);
 app.use(
   cors({

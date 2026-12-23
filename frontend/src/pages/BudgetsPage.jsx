@@ -26,7 +26,7 @@ import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   createBudgetRequest,
   fetchBudgetSummary,
@@ -107,7 +107,13 @@ export function BudgetsPage() {
   }, [selectedFy]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   const annualBudgets = useMemo(() => summary?.annualBudgets || [], [summary]);

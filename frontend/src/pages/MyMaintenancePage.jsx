@@ -12,7 +12,7 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { PageContainer } from '../components/common/PageContainer';
 import { Card } from '../components/ui/Card';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   fetchFamilyMaintenanceDues,
   fetchFamilyMaintenancePayments,
@@ -86,7 +86,13 @@ export function MyMaintenancePage() {
   }, [familyId, selectedFy]);
 
   useEffect(() => {
-    loadData();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadData]);
 
   const flatLabel = user?.family

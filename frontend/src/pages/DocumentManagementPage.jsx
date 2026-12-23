@@ -10,7 +10,7 @@ import { DocumentFilters } from '../components/documents/DocumentFilters';
 import { DocumentPreview } from '../components/documents/DocumentPreview';
 import { DocumentUpload } from '../components/documents/DocumentUpload';
 import { Card } from '../components/ui/Card';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   archiveDocument,
   deleteDocument,
@@ -71,7 +71,13 @@ export function DocumentManagementPage() {
   }, []);
 
   useEffect(() => {
-    loadDocuments(filters, page);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadDocuments(filters, page);
+    });
+    return () => {
+      active = false;
+    };
   }, [filters, page, loadDocuments]);
 
   useEffect(() => {

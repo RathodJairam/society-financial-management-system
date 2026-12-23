@@ -2,7 +2,7 @@ import { Building2, Mail, Phone, UserCircle, Users } from 'lucide-react';
 import { EmptyState } from '../components/common/EmptyState';
 import { PageContainer } from '../components/common/PageContainer';
 import { Card } from '../components/ui/Card';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { formatShortDate } from '../utils/financialYear';
 
 export function ResidentProfilePage() {

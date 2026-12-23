@@ -15,7 +15,7 @@ import { Toast } from '../components/common/Toast';
 import { NotificationFilters } from '../components/notifications/NotificationFilters';
 import { NotificationPreferences } from '../components/notifications/NotificationPreferences';
 import { Card } from '../components/ui/Card';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   createAnnouncement,
   fetchAnnouncements,
@@ -135,15 +135,33 @@ export function NotificationsPage() {
   }, []);
 
   useEffect(() => {
-    loadNotifications(notifPage, unreadOnly, categoryFilter);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadNotifications(notifPage, unreadOnly, categoryFilter);
+    });
+    return () => {
+      active = false;
+    };
   }, [notifPage, unreadOnly, categoryFilter, loadNotifications]);
 
   useEffect(() => {
-    loadPreferences();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadPreferences();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadPreferences]);
 
   useEffect(() => {
-    loadAnnouncements(annPage);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAnnouncements(annPage);
+    });
+    return () => {
+      active = false;
+    };
   }, [annPage, loadAnnouncements]);
 
   async function handleSavePreferences() {

@@ -53,12 +53,28 @@ api.interceptors.response.use(
       window.dispatchEvent(new CustomEvent('sf:unauthorized'));
     }
 
+    const isTimeout = error.code === 'ECONNABORTED' || String(error.message || '').toLowerCase().includes('timeout');
+    const isNetworkError = !error.response;
+
+    let message = error.response?.data?.message;
+    if (!message) {
+      if (isTimeout) {
+        message = 'Request timed out while waiting for the backend server. Please try again.';
+      } else if (isNetworkError) {
+        message = `Cannot reach the backend server (${baseURL}). Please ensure the backend service is running.`;
+      } else if (status === 503) {
+        message = 'Service temporarily unavailable. Please check that the database service is running.';
+      } else {
+        message = error.message || 'An unexpected error occurred.';
+      }
+    }
+
     const normalizedError = {
       status,
-      message:
-        error.response?.data?.message ||
-        error.message ||
-        'An unexpected network error occurred.',
+      isNetworkError,
+      isTimeout,
+      requestId: error.response?.data?.requestId || null,
+      message,
       details: error.response?.data?.details || null,
     };
     return Promise.reject(normalizedError);

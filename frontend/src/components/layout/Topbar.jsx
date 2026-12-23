@@ -1,7 +1,7 @@
 import { Bell, CheckCheck, LogOut, Menu } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import {
   fetchNotifications,
   fetchUnreadCount,
@@ -69,10 +69,16 @@ export function Topbar({ onOpenMenu }) {
   }, []);
 
   useEffect(() => {
-    loadUnreadCount();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadUnreadCount();
+    });
     const onUpdated = () => loadUnreadCount();
     window.addEventListener('notifications-updated', onUpdated);
-    return () => window.removeEventListener('notifications-updated', onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener('notifications-updated', onUpdated);
+    };
   }, [loadUnreadCount, pathname]);
 
   useEffect(() => {

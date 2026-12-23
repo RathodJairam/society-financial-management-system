@@ -10,7 +10,7 @@ import { IncomeExpenseChart } from '../components/dashboard/IncomeExpenseChart';
 import { MaintenanceCollectionChart } from '../components/dashboard/MaintenanceCollectionChart';
 import { MonthlyTrendChart } from '../components/dashboard/MonthlyTrendChart';
 import { RecentTransactions } from '../components/dashboard/RecentTransactions';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   fetchBudgetAnalytics,
   fetchDashboardOverview,
@@ -226,17 +226,31 @@ export function DashboardPage() {
 
   useEffect(() => {
     const controller = new AbortController();
-    loadDashboardData(filters, controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        loadDashboardData(filters, controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [filters, loadDashboardData]);
 
   useEffect(() => {
-    loadAiInsights(filters.financialYear);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAiInsights(filters.financialYear);
+    });
+    return () => {
+      active = false;
+    };
   }, [filters.financialYear, loadAiInsights]);
 
   useEffect(() => {
     const controller = new AbortController();
-    loadTransactions(txPage, txType, filters, controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        loadTransactions(txPage, txType, filters, controller.signal);
+      }
+    });
     return () => controller.abort();
   }, [txPage, txType, filters, loadTransactions]);
 

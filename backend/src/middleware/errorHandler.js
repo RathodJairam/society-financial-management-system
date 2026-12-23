@@ -17,6 +17,7 @@ export function errorHandler(err, req, res, _next) {
   res.status(statusCode).json({
     success: false,
     message: err.message || 'Internal Server Error',
+    ...(req?.requestId && { requestId: req.requestId }),
     ...(err.details && { details: err.details }),
     ...(isDev && { stack: err.stack }),
   });

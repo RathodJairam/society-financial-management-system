@@ -22,7 +22,7 @@ import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   approveActivityRequest,
   createActivityRequest,
@@ -141,11 +141,23 @@ export function ActivitiesPage() {
   }, [selectedFy]);
 
   useEffect(() => {
-    loadActivities();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadActivities();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadActivities]);
 
   useEffect(() => {
-    loadStats();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadStats();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadStats]);
 
   function refreshAll() {

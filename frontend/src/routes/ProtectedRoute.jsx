@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 export function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();

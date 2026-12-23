@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { getNavItemsForRole } from '../../utils/navigation';
 
 export function Sidebar({ isOpen, onClose }) {

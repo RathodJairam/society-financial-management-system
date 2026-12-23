@@ -1,6 +1,6 @@
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../hooks/useAuth';
 import { downloadReportExport, fetchStructuredReport } from '../../services/reportService';
 import { formatCurrency } from '../../utils/formatters';
 import { ROLES } from '../../utils/roles';

@@ -1,12 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   clearStoredToken,
   getStoredToken,
   setStoredToken,
 } from '../services/api';
 import { fetchCurrentUserRequest, loginRequest } from '../services/authService';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './authContextInstance';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -36,7 +35,10 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    restoreSession();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) restoreSession();
+    });
 
     const handleUnauthorized = () => {
       clearStoredToken();
@@ -44,7 +46,10 @@ export function AuthProvider({ children }) {
     };
 
     window.addEventListener('sf:unauthorized', handleUnauthorized);
-    return () => window.removeEventListener('sf:unauthorized', handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener('sf:unauthorized', handleUnauthorized);
+    };
   }, [restoreSession]);
 
   const login = useCallback(async ({ email, password }) => {
@@ -71,12 +76,4 @@ export function AuthProvider({ children }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

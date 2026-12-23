@@ -24,7 +24,7 @@ import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { fetchActivities } from '../services/activityService';
 import {
   approveExpenseRequest,
@@ -260,19 +260,43 @@ export function ExpensesPage() {
   }, [expPage, selectedFy, expCategoryFilter, expStartDate, expEndDate]);
 
   useEffect(() => {
-    loadSummary();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadSummary();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadSummary]);
 
   useEffect(() => {
-    loadCategoriesAndVendors();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadCategoriesAndVendors();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadCategoriesAndVendors]);
 
   useEffect(() => {
-    loadRequests();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadRequests();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadRequests]);
 
   useEffect(() => {
-    loadExpenses();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadExpenses();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadExpenses]);
 
   function refreshAll() {

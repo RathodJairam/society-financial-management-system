@@ -123,11 +123,23 @@ export function ReportsPage() {
   }, []);
 
   useEffect(() => {
-    loadReports(selectedFy);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadReports(selectedFy);
+    });
+    return () => {
+      active = false;
+    };
   }, [selectedFy, loadReports]);
 
   useEffect(() => {
-    loadTransactions(txPage);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadTransactions(txPage);
+    });
+    return () => {
+      active = false;
+    };
   }, [txPage, loadTransactions]);
 
   const fyLabel = selectedFy === 'ALL' ? 'All Financial Years' : `FY ${selectedFy} (Apr–Mar)`;

@@ -1,4 +1,4 @@
-import { getAppHealth, getDatabaseHealth } from '../services/health.service.js';
+import { getAppHealth, getDatabaseHealth, getReadinessHealth } from '../services/health.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
 /**
@@ -17,5 +17,13 @@ export function checkAppHealth(_req, res) {
  */
 export const checkDbHealth = asyncHandler(async (_req, res) => {
   const result = await getDatabaseHealth();
+  res.status(result.statusCode).json(result.payload);
+});
+
+/**
+ * GET /api/health/ready
+ */
+export const checkReadiness = asyncHandler(async (_req, res) => {
+  const result = await getReadinessHealth();
   res.status(result.statusCode).json(result.payload);
 });

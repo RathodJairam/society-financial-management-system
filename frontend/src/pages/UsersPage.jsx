@@ -99,7 +99,13 @@ export function UsersPage() {
   }, [page, roleFilter, statusFilter]);
 
   useEffect(() => {
-    loadUsers();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadUsers();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadUsers]);
 
   const filteredUsers = useMemo(() => {

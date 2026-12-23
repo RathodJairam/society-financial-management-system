@@ -21,7 +21,7 @@ import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
 import { Card } from '../components/ui/Card';
 import { Modal } from '../components/ui/Modal';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import {
   createFamilyRequest,
   fetchFamilies,
@@ -161,15 +161,33 @@ export function FlatsFamiliesPage() {
   }, [familyPage, residentTypeFilter, familyStatusFilter]);
 
   useEffect(() => {
-    loadFlats();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadFlats();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadFlats]);
 
   useEffect(() => {
-    loadFamilies();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadFamilies();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadFamilies]);
 
   useEffect(() => {
-    loadAllFlatsForSelect();
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadAllFlatsForSelect();
+    });
+    return () => {
+      active = false;
+    };
   }, [loadAllFlatsForSelect]);
 
   const filteredFlats = useMemo(() => {

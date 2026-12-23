@@ -115,7 +115,13 @@ export function IntelligencePage() {
   }, []);
 
   useEffect(() => {
-    loadData(selectedFy);
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) loadData(selectedFy);
+    });
+    return () => {
+      active = false;
+    };
   }, [selectedFy, loadData]);
 
   const hasProjections = (budgetRisk?.categories || []).some((c) => c.projectedYearEnd !== null);
