@@ -66,6 +66,43 @@ class CategoryForecastResult(BaseModel):
     monthly_forecasts: list[MonthlyForecastPoint]
 
 
+class ModelEvaluationMetric(BaseModel):
+    model_name: str
+    mae: float | None
+    rmse: float | None
+    mape: float | None
+    smape: float | None = None
+    wape: float | None = None
+    mape_note: str | None = None
+    windows_evaluated: int
+    training_period: str | None = None
+    evaluation_period: str | None = None
+    is_baseline: bool
+    is_selected: bool
+
+
+class ExplanationFactor(BaseModel):
+    factor: str
+    direction: str
+    detail: str
+
+
+class ForecastExplanation(BaseModel):
+    summary: str
+    historical_average: float | None = None
+    recent_3m_average: float | None = None
+    recent_change_percent: float | None = None
+    top_categories: list[dict] = Field(default_factory=list)
+    factors: list[ExplanationFactor] = Field(default_factory=list)
+
+
+class ModelComparisonSummary(BaseModel):
+    selected_model: str
+    selection_reason: str
+    windows_evaluated: int
+    models: list[ModelEvaluationMetric] = Field(default_factory=list)
+
+
 class PredictResponse(BaseModel):
     success: bool = True
     data_source: DataSourceLabel
@@ -83,17 +120,8 @@ class PredictResponse(BaseModel):
     categories: list[CategoryForecastResult]
     warnings: list[str]
     limitations: list[str]
-
-
-class ModelEvaluationMetric(BaseModel):
-    model_name: str
-    mae: float | None
-    rmse: float | None
-    mape: float | None
-    mape_note: str | None = None
-    windows_evaluated: int
-    is_baseline: bool
-    is_selected: bool
+    explanation: ForecastExplanation | None = None
+    model_comparison: ModelComparisonSummary | None = None
 
 
 class EvaluateResponse(BaseModel):

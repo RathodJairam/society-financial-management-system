@@ -1,18 +1,19 @@
 import {
   BarChart3,
+  Bell,
   Building2,
   CalendarClock,
+  FolderOpen,
   LayoutDashboard,
   Lightbulb,
   PiggyBank,
   Receipt,
-  Settings,
   Sparkles,
   UserCircle,
   Users,
   Wallet,
 } from 'lucide-react';
-import { ADMIN_AND_COMMITTEE_ROLES, ROLES } from './roles';
+import { ADMIN_AND_COMMITTEE_ROLES, ALL_ROLES, ROLES } from './roles';
 
 export const NAV_ITEMS = [
   {
@@ -76,12 +77,6 @@ export const NAV_ITEMS = [
     allowedRoles: ADMIN_AND_COMMITTEE_ROLES,
   },
   {
-    label: 'Settings',
-    path: '/settings',
-    icon: Settings,
-    allowedRoles: [ROLES.ADMIN],
-  },
-  {
     label: 'My Maintenance',
     path: '/my-maintenance',
     icon: Wallet,
@@ -98,6 +93,18 @@ export const NAV_ITEMS = [
     path: '/profile',
     icon: UserCircle,
     allowedRoles: [ROLES.RESIDENT],
+  },
+  {
+    label: 'Documents',
+    path: '/documents',
+    icon: FolderOpen,
+    allowedRoles: ALL_ROLES,
+  },
+  {
+    label: 'Notifications',
+    path: '/notifications',
+    icon: Bell,
+    allowedRoles: ALL_ROLES,
   },
 ];
 

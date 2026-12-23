@@ -109,26 +109,6 @@ def analyze_anomalies(request: AnomalyAnalyzeRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@app.post(
-    "/analyze/maintenance-forecast",
-    response_model=MaintenanceForecastResponse,
-    dependencies=[Depends(verify_internal_api_key)],
-)
-def analyze_maintenance_forecast(request: MaintenanceForecastRequest):
-    """Forecasts society maintenance collections from anonymized billing-period aggregates."""
-    try:
-        raw_periods = [p.model_dump() for p in request.periods]
-        return analyze_maintenance_collections(
-            raw_periods,
-            target_financial_year=request.target_financial_year,
-            missing_periods_count=request.missing_periods_count,
-            expected_monthly_due=request.expected_monthly_due,
-            data_source=request.data_source,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
 @app.post("/evaluate", response_model=EvaluateResponse, dependencies=[Depends(verify_internal_api_key)])
 def evaluate(request: EvaluateRequest):
     """Runs expanding-window time-based validation and compares candidate models."""
@@ -203,26 +183,6 @@ def analyze_anomalies(request: AnomalyAnalyzeRequest):
         return analyze_expense_anomalies(
             expenses=raw_expenses,
             target_financial_year=request.target_financial_year,
-            data_source=request.data_source,
-        )
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-@app.post(
-    "/analyze/maintenance-forecast",
-    response_model=MaintenanceForecastResponse,
-    dependencies=[Depends(verify_internal_api_key)],
-)
-def analyze_maintenance_forecast(request: MaintenanceForecastRequest):
-    """Forecasts society maintenance collections from anonymized billing-period aggregates."""
-    try:
-        raw_periods = [p.model_dump() for p in request.periods]
-        return analyze_maintenance_collections(
-            raw_periods,
-            target_financial_year=request.target_financial_year,
-            missing_periods_count=request.missing_periods_count,
-            expected_monthly_due=request.expected_monthly_due,
             data_source=request.data_source,
         )
     except ValueError as exc:

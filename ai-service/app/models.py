@@ -3,8 +3,10 @@
 Implements:
 - HistoricalAverage
 - MovingAverage3M
+- SeasonalNaive (when >= 12 months exist)
 - LinearRegression (trend + optional cyclic month-of-year features when 24+ months exist)
 - RidgeRegression (regularized trend + optional cyclic month-of-year features)
+- RandomForestRegressor & GradientBoostingRegressor (when >= 12 continuous months exist)
 """
 
 from __future__ import annotations
@@ -14,9 +16,10 @@ from typing import Protocol
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 
-MODEL_VERSION = "v1.0"
+MODEL_VERSION = "v2.0"
 
 
 class Forecaster(Protocol):
@@ -63,6 +66,23 @@ class MovingAverageForecaster:
         return [avg for _ in future_periods]
 
 
+class SeasonalNaiveForecaster:
+    name = "SeasonalNaive"
+    is_baseline = True
+
+    def fit_predict(self, train_df: pd.DataFrame, future_periods: list[tuple[int, int]]) -> list[float]:
+        valid = train_df.loc[~train_df["is_missing"]]
+        if valid.empty:
+            return [0.0 for _ in future_periods]
+        fallback = max(0.0, round(float(valid["amount_paid"].mean()), 2))
+        by_month = valid.groupby(valid["expense_month"].astype(int))["amount_paid"].last().to_dict()
+        preds: list[float] = []
+        for _, m in future_periods:
+            val = by_month.get(int(m), fallback)
+            preds.append(max(0.0, round(float(val), 2)))
+        return preds
+
+
 class RegressionForecaster:
     is_baseline = False
 
@@ -78,7 +98,6 @@ class RegressionForecaster:
         if len(valid) < 2:
             return HistoricalAverageForecaster().fit_predict(train_df, future_periods)
 
-        # Preserve chronological time index across gaps (missing rows remain excluded from fitting)
         valid_idx = valid.index.to_list()
         valid_months = valid["expense_month"].astype(int).to_list()
         y_train = valid["amount_paid"].to_numpy(dtype=float)
@@ -96,14 +115,52 @@ class RegressionForecaster:
         return [max(0.0, round(float(p), 2)) for p in preds]
 
 
+class TreeEnsembleForecaster:
+    is_baseline = False
+
+    def __init__(self, *, kind: str, use_seasonality: bool) -> None:
+        self.kind = kind
+        self.use_seasonality = use_seasonality
+        self.name = "RandomForest" if kind == "rf" else "GradientBoosting"
+
+    def fit_predict(self, train_df: pd.DataFrame, future_periods: list[tuple[int, int]]) -> list[float]:
+        valid = train_df.loc[~train_df["is_missing"]].copy()
+        if len(valid) < 4:
+            return HistoricalAverageForecaster().fit_predict(train_df, future_periods)
+
+        valid_idx = valid.index.to_list()
+        valid_months = valid["expense_month"].astype(int).to_list()
+        y_train = valid["amount_paid"].to_numpy(dtype=float)
+
+        X_train = _build_features(valid_idx, valid_months, use_seasonality=self.use_seasonality)
+        if self.kind == "rf":
+            model = RandomForestRegressor(n_estimators=20, max_depth=3, random_state=42)
+        else:
+            model = GradientBoostingRegressor(
+                n_estimators=20, max_depth=2, learning_rate=0.08, random_state=42
+            )
+        model.fit(X_train, y_train)
+
+        last_idx = int(train_df.index[-1])
+        future_indices = [last_idx + i + 1 for i in range(len(future_periods))]
+        future_months = [m for _, m in future_periods]
+        X_future = _build_features(future_indices, future_months, use_seasonality=self.use_seasonality)
+
+        preds = model.predict(X_future)
+        return [max(0.0, round(float(p), 2)) for p in preds]
+
+
 def get_candidate_models(continuous_months: int) -> list[Forecaster]:
     """Selects candidate models appropriate for the available continuous history."""
     candidates: list[Forecaster] = [HistoricalAverageForecaster()]
     if continuous_months >= 6:
         candidates.append(MovingAverageForecaster(window=3))
     if continuous_months >= 12:
+        candidates.append(SeasonalNaiveForecaster())
         candidates.append(RegressionForecaster(use_ridge=False, use_seasonality=False))
         candidates.append(RegressionForecaster(use_ridge=True, use_seasonality=False, alpha=1.0))
+        candidates.append(TreeEnsembleForecaster(kind="rf", use_seasonality=True))
+        candidates.append(TreeEnsembleForecaster(kind="gbr", use_seasonality=True))
     if continuous_months >= 24:
         candidates.append(RegressionForecaster(use_ridge=False, use_seasonality=True))
         candidates.append(RegressionForecaster(use_ridge=True, use_seasonality=True, alpha=1.0))

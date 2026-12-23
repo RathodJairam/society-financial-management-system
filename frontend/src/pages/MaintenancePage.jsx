@@ -129,13 +129,13 @@ export function MaintenancePage() {
 
   // Record Payment Modal
   const [payTarget, setPayTarget] = useState(null);
-  const [payForm, setPayForm] = useState({
+  const [payForm, setPayForm] = useState(() => ({
     amountPaid: '',
     paymentDate: new Date().toISOString().slice(0, 10),
     paymentMode: 'UPI',
     referenceNumber: '',
     remarks: '',
-  });
+  }));
   const [payError, setPayError] = useState('');
   const [paySubmitting, setPaySubmitting] = useState(false);
 

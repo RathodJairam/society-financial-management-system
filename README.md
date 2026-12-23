@@ -1,16 +1,38 @@
-# Society Financial Management System with AI-Based Financial Intelligence
+# Society Financial Management System with AI-Based Future Expense Prediction
 
-A third-year CSE mini project delivering transparent, role-based apartment society financial management (maintenance billing, late fees, Maker-Checker expense approvals, budgets, April–March reporting, and Resident Portal) integrated with AI expense forecasting and financial intelligence.
-
-## Project Status: Phase 6.5 — Complete & Verified
-
-- **Phases 1–4.10:** Core system (React + Vite + Tailwind CSS v4, Node.js + Express, 16-table MySQL `society_financial_db`, JWT + `bcryptjs` auth, DB-backed RBAC, Maintenance, Expenses/Maker-Checker, Activities/Budgets, Reports, Resident Portal).
-- **Phases 5.1–5.7:** AI Expense Prediction (data sufficiency & `expense_predictions` migration, stateless FastAPI ML pipeline, secure `X-Internal-API-Key` integration, lazy-loaded React AI Predictions dashboard).
-- **Phases 6.1–6.5:** Advanced Financial Intelligence (Budget Overrun Risk & Trends, Rule-Based Financial Summary, Modified Z-Score Expense Anomaly Detection, Maintenance Collection Forecasting, and Final QA).
+A third-year CSE mini project delivering transparent, role-based apartment society financial management (maintenance billing, ₹100 late fees, Maker-Checker expense approvals, budgets, April–March reporting, notifications, and Resident Portal) integrated with stateless Python FastAPI AI expense forecasting and financial intelligence.
 
 ---
 
-## Architecture & Data Flow
+## 1. Project Overview & Problem Statement
+- **Problem Statement:** Residential housing societies often manage monthly maintenance dues, late-payment penalties, vendor expenses, and annual budgets using manual spreadsheets or disconnected tools. This leads to calculation errors, delayed defaulter tracking, lack of Maker-Checker financial accountability, poor resident visibility, and reactive budgeting.
+- **Solution:** A full-stack, role-based web platform with a normalized MySQL database, JWT + DB-backed RBAC, automated April–March financial-year accounting, Maker-Checker expense/activity approvals, event-driven notifications, and a stateless FastAPI machine learning service for future expense forecasting, anomaly detection, and collection forecasting.
+
+## 2. Project Objectives
+1. Automate monthly maintenance generation (10th due date, `₹100` late fee for delayed payments) and partial/full payment tracking.
+2. Enforce Maker-Checker governance on outward expense requests and society activities at both API and MySQL trigger levels.
+3. Provide April–March financial-year reporting, budget utilization tracking, and multi-year expense comparisons.
+4. Integrate explainable AI expense forecasting, budget overrun risk analysis, anomaly detection, and maintenance collection forecasting without mixing demo or predicted data into actual financial records.
+5. Deliver a secure Resident Portal where residents can view only their own family dues, payment history, approved activities, and announcements.
+
+## 3. Main Features
+- **Authentication & DB-Backed RBAC:** JWT login (`bcryptjs` password hashing), 4 roles (`ADMIN`, `TREASURER`, `COMMITTEE_MEMBER`, `RESIDENT`), and live MySQL role/status verification on every protected request.
+- **Society, Flat & Family Management:** Flat inventory, family registration, duplicate active-flat prevention, and user account management.
+- **Maintenance Management:** Bulk monthly due generation, `₹100` late-fee automation after the 10th, partial/full payments, overpayment prevention, defaulter tracking, and Resident Portal views.
+- **Expense, Invoice & Maker-Checker Workflow:** Expense categories, recurring/non-recurring vendors, invoice metadata tracking, Maker-Checker approval/rejection (self-approval blocked by API and `trg_prevent_self_approval`), and paid expense recording (`trg_require_approved_expense`).
+- **Activities & Budgets:** Cost-related and non-cost-related society activities with approval workflow, annual/category April–March budgets, and utilization analytics.
+- **Dashboard & Reports:** Live KPI overview, monthly reports, expense/maintenance/budget analytics, recent transactions, and 6-year YoY comparison.
+- **AI Expense Prediction & Financial Intelligence:** 1/3/6-month expense forecasting (`HistoricalAverage`, `MovingAverage3M`, `LinearRegression`, `RidgeRegression`), budget overrun risk, rule-based financial summary, Modified Z-Score anomaly detection, and maintenance collection forecasting.
+- **Notifications & Announcements:** In-app notification bell, unread badge, mark-read/read-all, role-targeted announcements, `node-cron` IST daily maintenance reminders, and `nodemailer` SMTP retry queue (`SKIPPED` safely when unconfigured).
+
+## 4. Technology Stack
+- **Frontend:** React 19, Vite 8, Tailwind CSS v4, React Router DOM 7, Axios, Recharts 3, Lucide React
+- **Backend:** Node.js (ES Modules), Express.js 4, `mysql2/promise`, `jsonwebtoken`, `bcryptjs`, `node-cron`, `nodemailer`
+- **Database:** MySQL (`society_financial_db` — 20 tables, 32 foreign keys, 2 triggers)
+- **AI Service:** Python 3, FastAPI, Uvicorn, Pydantic v2, Pandas, NumPy, Scikit-learn
+- **Quality & Tooling:** Node.js built-in test runner (`node --test`), Python `unittest`, `oxlint`, Git
+
+## 5. System Architecture
 
 ```text
 React Frontend (:5173, lazy-loaded routes, JWT in sessionStorage)
@@ -22,91 +44,132 @@ Node.js + Express Backend (:5001) ◄──SQL──► MySQL (:3306, society_fi
 Python + FastAPI AI Service (:8000) [Stateless Analytics & ML — Zero DB Credentials]
 ```
 
-- **Node.js** owns authentication, DB-backed RBAC, parameterized SQL, data anonymization, audit logging, and deterministic budget/trend/summary logic.
-- **FastAPI** owns statistical/ML workloads (`/predict`, `/evaluate`, `/analyze/anomalies`, `/analyze/maintenance-forecast`) and never receives personal resident info (no `familyId`, `headName`, or `flatNumber`).
+See [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) for full details.
 
----
+## 6. Application Modules & User Roles
 
-## Phase 5 & Phase 6 Intelligence Features (Method Distinction)
+| Role | Access Scope |
+|---|---|
+| `ADMIN` | Full access: User management, Flats & Families, Maintenance, Expenses (Maker/Checker), Activities, Budgets, Reports, AI Predictions, Financial Intelligence, Notifications, Announcements. |
+| `TREASURER` | Financial operations: Flats & Families (view), Maintenance generation & payment recording, Expense requests/vendors/categories/payments, Activities (create/update), Budgets (create/update), Reports, AI Predictions (generate/view), Financial Intelligence, Announcements. |
+| `COMMITTEE_MEMBER` | Governance & oversight: View Flats, Families, Maintenance, Expenses, Budgets, Reports, AI Predictions (view-only), Financial Intelligence; Approve/Reject Expense Requests and Activities. |
+| `RESIDENT` | Resident Portal only: Own family maintenance dues & payment history, approved society activities (`/activities/society`), own profile, own notifications, and role-permitted announcements. |
+
+## 7. AI Expense Prediction & Financial Intelligence
 
 | Feature | Method Type | Algorithm / Logic | Data-Sufficiency Rule |
 |---|---|---|---|
-| **Expense Forecasting** (`/api/predictions/*`) | **Statistical / ML** | `HistoricalAverage`, `MovingAverage3M`, `LinearRegression`, `RidgeRegression` (+ seasonal `sin`/`cos`) with expanding-window validation | `< 6` recorded months → `INSUFFICIENT`; `6–11` → `LOW`; `12–23` → `LOW`; `24+` → `MEDIUM` cap |
-| **Budget Overrun & Trends** (`/api/intelligence/budget-risk`, `/trends`) | **Deterministic Financial Analytics** | April–March `paceRatio = (% spent) / (% observed months)`, `projectedYearEnd`, YoY delta | Requires `>= max(3, ceil(elapsed * 0.5))` observed months; YoY requires `>= 6` months & `|diff| <= 2` |
-| **Financial Summary** (`/api/intelligence/summary`) | **Deterministic Rule-Based NLG** | Template-driven insights backed by exact numeric `evidence` (never uses an LLM) | Surfaces explicit `INSUFFICIENT_DATA` warnings when sparse |
-| **Expense Anomaly Detection** (`/api/intelligence/anomalies`) | **Statistical Detection** | Modified Z-Score (`0.6745 * (x - median) / MAD`, `|z| > 3.5`); zero-MAD fallback (`x > 2.5 * median`); separates `is_recurring` when subgroups `>= 4` | `< 4` obs → `INSUFFICIENT_DATA`; `4–5` → `EXPLORATORY` (`LOW`); `>= 6` → `SUFFICIENT` (`MEDIUM`). Never labels fraud |
-| **Maintenance Collection Forecast** (`/api/intelligence/maintenance-forecast`) | **Statistical Baseline** | `collectionRatio = totalCollected / totalDues` over complete periods; `estimatedNextMonth = expectedDue * collectionRatio`; `estimatedRecovery = outstanding * collectionRatio` | `< 3` complete periods → `INSUFFICIENT_DATA`; `3–5` → `EXPLORATORY` (`LOW`); `>= 6` → `READY` (`MEDIUM`) |
+| **Expense Forecasting** (`/api/predictions/*`) | **Statistical / ML** | `HistoricalAverage`, `MovingAverage3M`, `LinearRegression`, `RidgeRegression` (+ seasonal `sin`/`cos`) with expanding-window evaluation | `< 6` recorded months → `INSUFFICIENT` (not persisted); `6–23` → `LOW`; `24+` → `MEDIUM` cap |
+| **Budget Overrun & Trends** (`/api/intelligence/budget-risk`, `/trends`) | **Deterministic Financial Analytics** | April–March `paceRatio`, `projectedYearEnd`, YoY delta | Requires `>= max(3, ceil(elapsed * 0.5))` observed months; missing months are never zero-filled |
+| **Financial Summary** (`/api/intelligence/summary`) | **Deterministic Rule-Based NLG** | Template-driven insights backed by exact numeric `evidence` | Surfaces explicit `INSUFFICIENT_DATA` warnings when sparse |
+| **Expense Anomaly Detection** (`/api/intelligence/anomalies`) | **Statistical Detection** | Modified Z-Score (`|z| > 3.5`); zero-MAD fallback (`x > 2.5 * median`); separates `is_recurring` | `< 4` obs → `INSUFFICIENT_DATA`; `4–5` → `EXPLORATORY`; `>= 6` → `SUFFICIENT` |
+| **Maintenance Collection Forecast** (`/api/intelligence/maintenance-forecast`) | **Statistical Baseline** | `collectionRatio = totalCollected / totalDues` over complete periods | `< 3` complete periods → `INSUFFICIENT_DATA`; `3–5` → `EXPLORATORY`; `>= 6` → `READY` |
 
-### Maintenance Collection Cut-Off Assumptions
-- A billing period `(billing_year, billing_month)` is treated as **complete** when its 10th-of-month `due_date <= today`, `total_due > 0`, and `SUM(maintenance_dues.paid_amount)` reconciles with `SUM(maintenance_payments.amount_paid)`.
-- **Important distinction:** A due date passing (`due_date <= today`) marks a period's due date as elapsed, not necessarily settled—late or partial payments can continue arriving after the 10th. Therefore, `estimatedOutstandingRecovery` applies the historical `collectionRatio` rather than assuming 100% recovery, and missing billing months are never treated as `₹0` collection.
+## 8. Database Overview
+- **Schema:** 20 normalized tables (`users`, `roles`, `flats`, `families`, `maintenance_dues`, `maintenance_payments`, `expense_categories`, `vendors`, `expense_requests`, `invoices`, `expense_approvals`, `expenses`, `activities`, `budgets`, `expense_predictions`, `ai_model_evaluations`, `audit_logs`, `notifications`, `announcements`, `notification_preferences`), `32` foreign keys, and `2` Maker-Checker/expense triggers.
+- See [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md) and [database/data-dictionary.md](database/data-dictionary.md).
 
----
+## 9. Project Folder Structure
 
-## Database Tables Used
+```text
+society-financial-management/
+├── frontend/               # React + Vite + Tailwind CSS v4 UI (:5173)
+├── backend/                # Node.js + Express.js REST API (:5001) & tests/
+├── ai-service/             # Python + FastAPI ML & analytics service (:8000) & tests/
+├── database/               # schema.sql, seed.sql, migrations/ (phase5_2, phase7_2)
+└── docs/                   # Technical docs & Phase 8 QA/security/sign-off reports
+```
 
-- **Expenses & Budgets:** `expenses` (authoritative recorded spend; excludes pending/rejected `expense_requests`), `expense_categories`, `budgets`, `expense_predictions`, `ai_model_evaluations`.
-- **Maintenance:** `maintenance_dues`, `maintenance_payments`, `families` (`is_active`), `flats` (`monthly_maintenance_base`).
-- **Governance:** `users`, `roles`, `audit_logs`.
+## 10. Installation & Setup
 
----
+### Prerequisites
+- Node.js (v18+ / v20+ recommended) & npm
+- Python 3.10+ & `venv`
+- MySQL 8.0+
+- Git
 
-## Environment Variables & Startup
+### 1. Database Setup
+```bash
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS society_financial_db;"
+mysql -u root -p society_financial_db < database/schema.sql
+mysql -u root -p society_financial_db < database/migrations/phase5_2_up.sql
+mysql -u root -p society_financial_db < database/migrations/phase7_2_up.sql
+# Optional sample data:
+mysql -u root -p society_financial_db < database/seed.sql
+```
 
-Copy `.env.example` to `.env` in `backend/`, `frontend/`, and `ai-service/`. **Never commit `.env` files.**
-
-- **Backend (`backend/.env`):** `PORT=5001`, `CORS_ORIGIN=http://localhost:5173`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `AI_SERVICE_URL=http://localhost:8000`, `AI_INTERNAL_API_KEY`, `AI_REQUEST_TIMEOUT_MS=10000`.
+### 2. Environment Setup
+Copy `.env.example` to `.env` in each service (`backend/.env`, `frontend/.env`, `ai-service/.env`) and fill in local values. **Never commit `.env` files.**
+- **Backend (`backend/.env`):** `PORT=5001`, `NODE_ENV=development`, `CORS_ORIGIN=http://localhost:5173`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `JWT_SECRET` (`>= 32` chars in production), `JWT_EXPIRES_IN=1d`, `AI_SERVICE_URL=http://localhost:8000`, `AI_INTERNAL_API_KEY`, `AI_REQUEST_TIMEOUT_MS=10000`, plus optional `SMTP_*` variables.
 - **Frontend (`frontend/.env`):** `VITE_API_BASE_URL=http://localhost:5001/api`.
 - **AI Service (`ai-service/.env`):** `PORT=8000`, `ENV=development`, `AI_INTERNAL_API_KEY` (must match `backend/.env`).
 
+### 3. Install & Run All Services
 ```bash
 # 1. AI Service (http://localhost:8000)
-cd ai-service && source venv/bin/activate && uvicorn app.main:app --reload --port 8000
+cd ai-service
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
 
 # 2. Backend API (http://localhost:5001)
-cd backend && npm run dev
+cd backend
+npm install
+npm run dev
 
 # 3. Frontend UI (http://localhost:5173)
-cd frontend && npm run dev
+cd frontend
+npm install
+npm run dev
 ```
 
----
+See [docs/INSTALLATION_AND_SETUP.md](docs/INSTALLATION_AND_SETUP.md) for detailed instructions.
 
-## Intelligence & Prediction APIs and RBAC
+## 11. API Overview
+All endpoints are mounted under `/api`:
+- `/api/health`, `/api/health/db`
+- `/api/auth/login`, `/api/auth/me`
+- `/api/users`, `/api/flats`, `/api/families`
+- `/api/maintenance/*`, `/api/expenses/*`, `/api/activities/*`, `/api/budgets/*`
+- `/api/dashboard/*`, `/api/reports/yearly-comparison`
+- `/api/predictions/*`, `/api/intelligence/*`
+- `/api/notifications/*`, `/api/announcements/*`
 
-| Endpoint | `ADMIN` | `TREASURER` | `COMMITTEE_MEMBER` | `RESIDENT` |
-|---|---|---|---|---|
-| `GET /api/predictions/data-summary` | `200` | `200` | `200` | `403` |
-| `GET /api/predictions/historical-monthly` | `200` | `200` | `200` | `403` |
-| `POST /api/predictions/generate` | `200`/`201` | `200`/`201` | `403` | `403` |
-| `GET /api/predictions/latest` & `/history` | `200` | `200` | `200` | `403` |
-| `GET /api/intelligence/budget-risk` | `200` | `200` | `200` | `403` |
-| `GET /api/intelligence/trends` | `200` | `200` | `200` | `403` |
-| `GET /api/intelligence/summary` | `200` | `200` | `200` | `403` |
-| `GET /api/intelligence/anomalies` | `200` | `200` | `200` | `403` |
-| `GET /api/intelligence/maintenance-forecast` | `200` | `200` | `200` | `403` |
+See [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for endpoint details and RBAC rules.
 
----
-
-## Verification Commands
-
+## 12. Testing & Verification
 ```bash
-# Backend syntax & unit/integration tests
-cd backend && find src -name "*.js" -exec node --check {} \; && node --test tests/
+# Backend unit & security tests (39 tests)
+cd backend && node --test tests/security.test.js tests/email.test.js tests/intelligence.test.js tests/notification.test.js tests/prediction.integration.test.js
 
-# FastAPI unit & auth tests
+# Live E2E integration tests (requires MySQL, Backend :5001, Frontend :5173, AI :8000)
+cd backend && node --test tests/e2e.live.test.js
+
+# AI Service unit tests (29 tests)
 cd ai-service && venv/bin/python -m unittest discover -s tests -v
 
 # Frontend lint & production build
 cd frontend && npm run lint && npm run build
 ```
 
----
+## 13. Screenshots
+- `[Placeholder: Admin Dashboard Overview]`
+- `[Placeholder: Maintenance Dues & Payment Recording]`
+- `[Placeholder: Expense Requests & Maker-Checker Approval]`
+- `[Placeholder: AI Expense Predictions & Financial Intelligence]`
+- `[Placeholder: Resident Portal & Notifications]`
 
-## Real-Data Limitations & Manual Browser Verification
+## 14. Security Considerations
+- Passwords hashed with `bcryptjs`; JWT verified via `authenticate` and DB-checked on every request via `authorizeRoles` (deactivated users and role changes take effect immediately).
+- Sliding-window rate limiter on `POST /api/auth/login` (`20` requests / `15 min` per IP), HTTP security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`), disabled `X-Powered-By`, and `100kb` payload limit.
+- Parameterized SQL queries across all backend models; FastAPI isolated behind `X-Internal-API-Key` with zero database access.
+- See [docs/SECURITY_DOCUMENTATION.md](docs/SECURITY_DOCUMENTATION.md).
 
-- **Current Real-Data Limitations:** `society_financial_db` currently holds `6` recorded expenses across `57` months and `1` billing month (`2026-04`) of `maintenance_dues`. Consequently, expense forecasting, budget pace projections, YoY trend direction, category anomaly detection, and maintenance collection forecasting accurately return `INSUFFICIENT_DATA` rather than fabricating metrics.
-- **Manual Browser Verification Checklist (`http://localhost:5173`):**
-  1. Log in as `ADMIN` / `TREASURER` / `COMMITTEE_MEMBER` and open `/intelligence` and `/predictions` across desktop (`≥1280px`), tablet (`768px`), and mobile (`375px`) viewports.
-  2. Verify Budget Risk cards, Rule-Based Summary cards (with `evidence`), Budget & YoY charts, Expense Anomaly Detection card, and Maintenance Collection Forecasting card render with zero console errors.
-  3. Log in as `RESIDENT` and verify `/intelligence` and `/predictions` are hidden from navigation and blocked.
+## 15. Future Enhancements
+- File upload storage integration (e.g., S3/GCS) for physical invoice PDFs/images beyond metadata paths.
+- Multi-instance distributed job queue (e.g., BullMQ/Redis) for scheduled reminders and email retries.
+- Live payment gateway (UPI/Razorpay) webhook integration for resident self-service payments.
+
+## 16. Contributors & License
+- **Author / Repository Owner:** `RathodJairam` ([GitHub Repository](https://github.com/RathodJairam/society-financial-management-system))
+- **License:** No open-source license file (`LICENSE`) is currently included in this repository. All rights reserved by the project author unless a license is added.

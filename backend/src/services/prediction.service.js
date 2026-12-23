@@ -3,17 +3,21 @@ import pool from '../config/db.js';
 import { createAuditLog } from '../models/audit.model.js';
 import {
   getCategoryObservationStats,
+  getCompletedPredictionsWithActuals,
   getExpensesForQualityCheck,
+  getLatestModelEvaluations,
   getLatestPredictionRunId,
   getMonthlyCategoryAggregates,
   getMonthlyExpenseAggregates,
   getPredictionRowsByRunId,
   getPredictionRunHistory,
+  insertModelEvaluationRows,
   insertPredictionRows,
 } from '../models/prediction.model.js';
-import { callAiPredict } from './aiClient.service.js';
+import { callAiEvaluate, callAiPredict } from './aiClient.service.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getFinancialYear } from '../utils/financialYear.js';
+import { getCachedValue, invalidateCacheByPrefix, setCachedValue } from '../utils/memoryCache.js';
 
 const MIN_MONTHS_BASELINE = 3;
 const MIN_MONTHS_ML = 12;
@@ -437,13 +441,34 @@ export async function generateActualPrediction({
       categories: aiPayload.categories,
       warnings: aiPayload.warnings || [],
       limitations: aiPayload.limitations || [],
+      explanation: aiPayload.explanation || null,
+      modelComparison: aiPayload.model_comparison || null,
     };
   }
+
+  const evalRowsToSave = Array.isArray(aiPayload.model_comparison?.models)
+    ? aiPayload.model_comparison.models.map((m) => ({
+        runId,
+        modelName: m.model_name,
+        modelVersion: aiPayload.model_version,
+        categoryId: null,
+        mae: m.mae ?? null,
+        rmse: m.rmse ?? null,
+        mape: m.mape ?? null,
+        trainMonths: Number(aiPayload.total_observations_used || 0),
+        testMonths: Number(m.windows_evaluated || 0),
+        isBaseline: Boolean(m.is_baseline),
+        notes: m.is_selected ? aiPayload.model_comparison.selection_reason : null,
+      }))
+    : [];
 
   const connection = await dbPool.getConnection();
   try {
     await connection.beginTransaction();
     await saveRows(rowsToSave, connection);
+    if (evalRowsToSave.length > 0) {
+      await insertModelEvaluationRows(evalRowsToSave, connection);
+    }
     await writeAudit(
       {
         userId,
@@ -465,6 +490,7 @@ export async function generateActualPrediction({
       connection
     );
     await connection.commit();
+    invalidateCacheByPrefix('predictions:');
   } catch (err) {
     await connection.rollback();
     throw err;
@@ -490,6 +516,8 @@ export async function generateActualPrediction({
     categories: aiPayload.categories,
     warnings: aiPayload.warnings || [],
     limitations: aiPayload.limitations || [],
+    explanation: aiPayload.explanation || null,
+    modelComparison: aiPayload.model_comparison || null,
   };
 }
 
@@ -599,5 +627,168 @@ export async function getPredictionHistory({ page = 1, limit = 20 } = {}) {
       total,
       totalPages: Math.ceil(total / safeLimit) || 0,
     },
+  };
+}
+
+/**
+ * Returns ML model comparison metrics from persisted evaluations or live FastAPI /evaluate.
+ */
+export async function getModelComparison({ runId = null, deps = {} } = {}) {
+  const useCache = Object.keys(deps).length === 0;
+  const cacheKey = `predictions:model-comparison:${runId || 'latest'}`;
+  if (useCache) {
+    const cached = getCachedValue(cacheKey);
+    if (cached) {
+      return cached;
+    }
+  }
+
+  const fetchPersisted = deps.getLatestModelEvaluations || getLatestModelEvaluations;
+  const persisted = await fetchPersisted(runId);
+
+  if (persisted.rows.length > 0) {
+    const selectedRow = persisted.rows.find((r) => Boolean(r.notes)) || persisted.rows[0];
+    const response = {
+      source: 'PERSISTED_RUN',
+      runId: persisted.runId,
+      status: 'AVAILABLE',
+      selectedModel: selectedRow.model_name,
+      selectionReason: selectedRow.notes || `Lowest MAE (₹${Number(selectedRow.mae || 0).toLocaleString('en-IN')})`,
+      models: persisted.rows.map((r) => ({
+        modelName: r.model_name,
+        modelVersion: r.model_version,
+        mae: r.mae !== null ? Number(r.mae) : null,
+        rmse: r.rmse !== null ? Number(r.rmse) : null,
+        mape: r.mape !== null ? Number(r.mape) : null,
+        trainMonths: Number(r.train_months || 0),
+        testMonths: Number(r.test_months || 0),
+        isBaseline: Boolean(r.is_baseline),
+        isSelected: r.model_name === selectedRow.model_name,
+        evaluatedAt: r.evaluated_at,
+      })),
+    };
+    if (useCache) {
+      setCachedValue(cacheKey, response, 60000);
+    }
+    return response;
+  }
+
+  // Fallback to live evaluation on actual historical expenses
+  const fetchExpenses = deps.getExpensesForQualityCheck || getExpensesForQualityCheck;
+  const aiEvaluate = deps.callAiEvaluate || callAiEvaluate;
+  const expenses = await fetchExpenses();
+  const records = expenses.map((e) => ({
+    expense_year: Number(e.expense_year),
+    expense_month: Number(e.expense_month),
+    category_id: Number(e.category_id),
+    category_name: e.category_name,
+    amount_paid: Number(e.amount_paid),
+  }));
+
+  if (records.length === 0) {
+    return {
+      source: 'LIVE_EVALUATION',
+      runId: null,
+      status: 'INSUFFICIENT_DATA',
+      selectedModel: 'NONE',
+      selectionReason: 'No recorded expenses exist yet for model evaluation.',
+      models: [],
+    };
+  }
+
+  const evalRes = await aiEvaluate({ records, dataSource: 'ACTUAL' });
+  const response = {
+    source: 'LIVE_EVALUATION',
+    runId: null,
+    status: evalRes.selected_model === 'NONE' ? 'INSUFFICIENT_DATA' : 'AVAILABLE',
+    selectedModel: evalRes.selected_model,
+    selectionReason: evalRes.selection_reason,
+    validationMethod: evalRes.validation_method,
+    totalRecordedMonths: Number(evalRes.total_recorded_months || 0),
+    models: (evalRes.models || []).map((m) => ({
+      modelName: m.model_name,
+      modelVersion: 'v2.0',
+      mae: m.mae,
+      rmse: m.rmse,
+      mape: m.mape,
+      smape: m.smape ?? null,
+      wape: m.wape ?? null,
+      trainMonths: Number(evalRes.train_observations_initial || 0),
+      testMonths: Number(m.windows_evaluated || 0),
+      trainingPeriod: m.training_period || null,
+      evaluationPeriod: m.evaluation_period || null,
+      isBaseline: Boolean(m.is_baseline),
+      isSelected: Boolean(m.is_selected),
+    })),
+    warnings: evalRes.warnings || [],
+  };
+  if (useCache) {
+    setCachedValue(cacheKey, response, 60000);
+  }
+  return response;
+}
+
+/**
+ * Compares completed persisted predictions against finalized actual expenses.
+ * Never includes incomplete future periods.
+ */
+export async function getActualVsPredicted({ limit = 24, deps = {} } = {}) {
+  const fetchCompleted = deps.getCompletedPredictionsWithActuals || getCompletedPredictionsWithActuals;
+  const rows = await fetchCompleted({ limit });
+
+  if (!rows.length) {
+    return {
+      status: 'INSUFFICIENT_DATA',
+      message: 'No completed forecast target months exist yet to compare against finalized actual expenses.',
+      summary: {
+        periodsCompared: 0,
+        mae: null,
+        wape: null,
+      },
+      comparisons: [],
+    };
+  }
+
+  const comparisons = rows.map((r) => {
+    const predictedAmount = Number(r.predicted_amount);
+    const actualAmount = Number(r.actual_amount);
+    const absoluteError = Number(Math.abs(actualAmount - predictedAmount).toFixed(2));
+    const percentageError =
+      actualAmount > 0 ? Number(((absoluteError / actualAmount) * 100).toFixed(2)) : null;
+
+    return {
+      id: r.id,
+      runId: r.run_id,
+      period: formatPeriod(Number(r.target_year), Number(r.target_month)),
+      financialYear: r.financial_year,
+      horizonMonths: Number(r.horizon_months),
+      modelName: r.model_name,
+      modelVersion: r.model_version,
+      confidenceLevel: r.confidence_level,
+      predictedAmount,
+      actualAmount,
+      actualExpenseCount: Number(r.actual_expense_count || 0),
+      absoluteError,
+      percentageError,
+      generatedAt: r.generated_at,
+    };
+  });
+
+  const mae = Number(
+    (comparisons.reduce((sum, c) => sum + c.absoluteError, 0) / comparisons.length).toFixed(2)
+  );
+  const totalActual = comparisons.reduce((sum, c) => sum + c.actualAmount, 0);
+  const totalAbsError = comparisons.reduce((sum, c) => sum + c.absoluteError, 0);
+  const wape = totalActual > 0 ? Number(((totalAbsError / totalActual) * 100).toFixed(2)) : null;
+
+  return {
+    status: 'AVAILABLE',
+    message: `Compared ${comparisons.length} completed forecast period(s) against finalized actual expenses.`,
+    summary: {
+      periodsCompared: comparisons.length,
+      mae,
+      wape,
+    },
+    comparisons,
   };
 }

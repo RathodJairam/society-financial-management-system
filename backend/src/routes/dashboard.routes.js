@@ -23,6 +23,6 @@ router.get('/monthly-report', validateDashboardFilters, monthlyReport);
 router.get('/expense-analytics', validateDashboardFilters, expenseAnalytics);
 router.get('/maintenance-analytics', validateDashboardFilters, maintenanceAnalytics);
 router.get('/budget-analytics', validateDashboardFilters, budgetAnalytics);
-router.get('/recent-transactions', recentTransactions);
+router.get('/recent-transactions', validateDashboardFilters, recentTransactions);
 
 export default router;

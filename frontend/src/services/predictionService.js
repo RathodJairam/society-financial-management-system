@@ -20,3 +20,12 @@ export async function fetchPredictionHistory({ page = 1, limit = 10 } = {}) {
 export async function generatePrediction(horizonMonths) {
   return api.post('/predictions/generate', { horizonMonths });
 }
+
+export async function fetchModelComparison(runId) {
+  const params = runId ? { runId } : {};
+  return api.get('/predictions/model-comparison', { params });
+}
+
+export async function fetchActualVsPredicted(limit = 24) {
+  return api.get('/predictions/actual-vs-predicted', { params: { limit } });
+}

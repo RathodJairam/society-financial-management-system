@@ -237,6 +237,7 @@ __pycache__/
 .env
 .env.local
 .env.*.local
+.env.save
 
 # Build & distribution outputs
 dist/
@@ -247,6 +248,9 @@ build/
 logs/
 *.log
 npm-debug.log*
+
+# Private uploaded document storage
+backend/storage/
 
 # OS & Editor files
 .DS_Store

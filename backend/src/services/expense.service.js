@@ -1,5 +1,6 @@
 import pool from '../config/db.js';
 import { createAuditLog } from '../models/audit.model.js';
+import { invalidateCacheByPrefix } from '../utils/memoryCache.js';
 import {
   createApprovalRecord,
   createCategoryRecord,
@@ -25,6 +26,10 @@ import {
 } from '../models/expense.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getFinancialYear } from '../utils/financialYear.js';
+import {
+  notifyExpenseRequestDecision,
+  notifyExpenseRequestSubmitted,
+} from './notification.service.js';
 
 function toDateOnlyString(val) {
   if (!val) return null;
@@ -311,8 +316,11 @@ export async function createExpenseRequest(payload, actor) {
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     const created = await findExpenseRequestById(id);
-    return formatRequest(created);
+    const formatted = formatRequest(created);
+    await notifyExpenseRequestSubmitted(formatted);
+    return formatted;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -586,7 +594,10 @@ async function decideExpenseRequest(id, decision, remarks, actor) {
     );
 
     await connection.commit();
-    return getExpenseRequestDetails(id);
+    invalidateCacheByPrefix('dashboard:');
+    const details = await getExpenseRequestDetails(id);
+    await notifyExpenseRequestDecision(details.request, decision, remarks, actor.id);
+    return details;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -679,6 +690,7 @@ export async function recordExpensePayment(requestId, payload, actor) {
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     const created = await findExpenseById(expenseId);
     return formatExpense(created);
   } catch (error) {

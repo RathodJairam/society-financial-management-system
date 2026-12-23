@@ -250,3 +250,59 @@ export async function callAiMaintenanceForecast(
     clearTimeout(timer);
   }
 }
+
+/**
+ * Calls internal FastAPI POST /evaluate with X-Internal-API-Key and timeout.
+ */
+export async function callAiEvaluate({ records, dataSource = 'ACTUAL' }, fetchImpl = fetch) {
+  if (!config.aiInternalApiKey || config.aiInternalApiKey.trim() === '') {
+    throw new ApiError(503, 'AI prediction service authentication is not configured');
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = config.aiRequestTimeoutMs || 10000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(`${config.aiServiceUrl}/evaluate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-API-Key': config.aiInternalApiKey,
+      },
+      body: JSON.stringify({
+        records,
+        data_source: dataSource,
+      }),
+      signal: controller.signal,
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new ApiError(502, 'AI service rejected internal authentication');
+    }
+    if (!response.ok) {
+      throw new ApiError(502, `AI evaluation service returned HTTP ${response.status}`);
+    }
+
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ApiError(502, 'AI evaluation service returned invalid JSON');
+    }
+
+    if (!body || body.success !== true || !Array.isArray(body.models)) {
+      throw new ApiError(502, 'AI evaluation service returned malformed response');
+    }
+
+    return body;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new ApiError(504, 'AI evaluation service request timed out');
+    }
+    throw new ApiError(503, 'AI evaluation service is currently unavailable');
+  } finally {
+    clearTimeout(timer);
+  }
+}
