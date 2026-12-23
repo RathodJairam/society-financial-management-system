@@ -5,7 +5,10 @@ import { asyncHandler } from '../utils/asyncHandler.js';
  * POST /api/auth/login
  */
 export const login = asyncHandler(async (req, res) => {
-  const result = await loginUser(req.body);
+  const result = await loginUser({
+    ...req.body,
+    ipAddress: req.ip || null,
+  });
   res.status(200).json({
     success: true,
     message: 'Login successful',

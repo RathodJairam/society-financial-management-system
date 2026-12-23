@@ -1,4 +1,5 @@
 import { config } from '../config/env.js';
+import { createAuditLog } from '../models/audit.model.js';
 import { findUserByEmail, findUserById, updateLastLogin } from '../models/auth.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { signAccessToken } from '../utils/jwt.js';
@@ -41,21 +42,45 @@ function sanitizeUser(user) {
 /**
  * Authenticates a user by email and password and issues a JWT access token.
  */
-export async function loginUser({ email, password }) {
+export async function loginUser({ email, password, ipAddress = null }) {
   const normalizedEmail = email.trim().toLowerCase();
   const user = await findUserByEmail(normalizedEmail);
 
   if (!user) {
+    await createAuditLog({
+      userId: null,
+      action: 'LOGIN_FAILED',
+      entityType: 'auth',
+      entityId: 0,
+      newValues: { email: normalizedEmail, reason: 'USER_NOT_FOUND' },
+      ipAddress,
+    }).catch(() => {});
     throw new ApiError(401, 'Invalid email or password');
-  }
-
-  if (!user.is_active) {
-    throw new ApiError(403, 'Account is deactivated. Please contact the society administrator.');
   }
 
   const isPasswordValid = await verifyPassword(password, user.password_hash);
   if (!isPasswordValid) {
+    await createAuditLog({
+      userId: user.id,
+      action: 'LOGIN_FAILED',
+      entityType: 'auth',
+      entityId: user.id,
+      newValues: { email: normalizedEmail, reason: 'INVALID_PASSWORD' },
+      ipAddress,
+    }).catch(() => {});
     throw new ApiError(401, 'Invalid email or password');
+  }
+
+  if (!user.is_active) {
+    await createAuditLog({
+      userId: user.id,
+      action: 'LOGIN_FAILED',
+      entityType: 'auth',
+      entityId: user.id,
+      newValues: { email: normalizedEmail, reason: 'ACCOUNT_INACTIVE' },
+      ipAddress,
+    }).catch(() => {});
+    throw new ApiError(403, 'Account is deactivated. Please contact the society administrator.');
   }
 
   await updateLastLogin(user.id);

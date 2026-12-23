@@ -6,10 +6,21 @@ from pathlib import Path
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Header, HTTPException
 
+from app.anomaly import analyze_expense_anomalies
 from app.evaluation import evaluate_series
 from app.forecasting import predict_expenses
+from app.maintenance_forecast import analyze_maintenance_collections
 from app.preprocessing import build_monthly_series, records_to_dataframe
-from app.schemas import EvaluateRequest, EvaluateResponse, PredictRequest, PredictResponse
+from app.schemas import (
+    AnomalyAnalyzeRequest,
+    AnomalyAnalyzeResponse,
+    EvaluateRequest,
+    EvaluateResponse,
+    MaintenanceForecastRequest,
+    MaintenanceForecastResponse,
+    PredictRequest,
+    PredictResponse,
+)
 
 # Load ai-service/.env regardless of working directory
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -64,6 +75,40 @@ def predict(request: PredictRequest):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.post(
+    "/analyze/maintenance-forecast",
+    response_model=MaintenanceForecastResponse,
+    dependencies=[Depends(verify_internal_api_key)],
+)
+def analyze_maintenance_forecast(request: MaintenanceForecastRequest):
+    """Forecasts society maintenance collections from anonymized billing-period aggregates."""
+    try:
+        raw_periods = [p.model_dump() for p in request.periods]
+        return analyze_maintenance_collections(
+            raw_periods,
+            target_financial_year=request.target_financial_year,
+            missing_periods_count=request.missing_periods_count,
+            expected_monthly_due=request.expected_monthly_due,
+            data_source=request.data_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/analyze/anomalies", response_model=AnomalyAnalyzeResponse, dependencies=[Depends(verify_internal_api_key)])
+def analyze_anomalies(request: AnomalyAnalyzeRequest):
+    """Detects potentially unusual expenses using Modified Z-Score (MAD) and explainable evidence."""
+    try:
+        raw_expenses = [e.model_dump() for e in request.expenses]
+        return analyze_expense_anomalies(
+            expenses=raw_expenses,
+            target_financial_year=request.target_financial_year,
+            data_source=request.data_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.post("/evaluate", response_model=EvaluateResponse, dependencies=[Depends(verify_internal_api_key)])
 def evaluate(request: EvaluateRequest):
     """Runs expanding-window time-based validation and compares candidate models."""
@@ -105,6 +150,40 @@ def evaluate(request: EvaluateRequest):
             validation_method="EXPANDING_WINDOW_1_STEP_AHEAD",
             models=out.metrics,
             warnings=warnings,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post(
+    "/analyze/maintenance-forecast",
+    response_model=MaintenanceForecastResponse,
+    dependencies=[Depends(verify_internal_api_key)],
+)
+def analyze_maintenance_forecast(request: MaintenanceForecastRequest):
+    """Forecasts society maintenance collections from anonymized billing-period aggregates."""
+    try:
+        raw_periods = [p.model_dump() for p in request.periods]
+        return analyze_maintenance_collections(
+            raw_periods,
+            target_financial_year=request.target_financial_year,
+            missing_periods_count=request.missing_periods_count,
+            expected_monthly_due=request.expected_monthly_due,
+            data_source=request.data_source,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/analyze/anomalies", response_model=AnomalyAnalyzeResponse, dependencies=[Depends(verify_internal_api_key)])
+def analyze_anomalies(request: AnomalyAnalyzeRequest):
+    """Detects potentially unusual expenses using Modified Z-Score (MAD) and explainable evidence."""
+    try:
+        raw_expenses = [e.model_dump() for e in request.expenses]
+        return analyze_expense_anomalies(
+            expenses=raw_expenses,
+            target_financial_year=request.target_financial_year,
+            data_source=request.data_source,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc

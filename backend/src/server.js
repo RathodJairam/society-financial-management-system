@@ -1,6 +1,7 @@
 import { config, validateEnv } from './config/env.js';
 import app from './app.js';
 import { closeDbPool } from './config/db.js';
+import { startSchedulers, stopSchedulers } from './services/scheduler.service.js';
 
 try {
   validateEnv();
@@ -11,6 +12,7 @@ try {
 
 const server = app.listen(config.port, () => {
   console.log(`Backend server running on http://localhost:${config.port} (${config.nodeEnv})`);
+  startSchedulers();
 });
 
 let isShuttingDown = false;
@@ -20,6 +22,7 @@ async function shutdown(signal) {
   isShuttingDown = true;
 
   console.log(`\nReceived ${signal}. Closing HTTP server and database pool...`);
+  stopSchedulers();
 
   server.close(async (serverErr) => {
     if (serverErr) {

@@ -18,6 +18,8 @@ import {
 } from '../models/maintenance.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getFinancialYear, getMonthlyDueDate } from '../utils/financialYear.js';
+import { notifyMaintenancePaymentConfirmed } from './notification.service.js';
+import { invalidateCacheByPrefix } from '../utils/memoryCache.js';
 import { ROLES } from '../utils/roles.js';
 
 const LATE_FEE_AMOUNT = 100.00;
@@ -158,6 +160,7 @@ export async function generateMonthlyDues({ billingYear, billingMonth }, actor) 
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     return {
       billingYear: year,
       billingMonth: month,
@@ -447,27 +450,33 @@ export async function recordMaintenancePayment(
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     const updatedDue = await findDueById(id);
     const payments = await findPaymentsByDueId(id);
     const createdPayment = payments.find((p) => p.id === paymentId);
 
+    const formattedDue = formatDue(updatedDue);
+    const formattedPayment = createdPayment
+      ? {
+          id: createdPayment.id,
+          dueId: createdPayment.due_id,
+          familyId: createdPayment.family_id,
+          amountPaid: Number(createdPayment.amount_paid),
+          paymentDate: createdPayment.payment_date,
+          paymentMode: createdPayment.payment_mode,
+          referenceNumber: createdPayment.reference_number,
+          isLatePayment: Boolean(createdPayment.is_late_payment),
+          lateFeeIncluded: Number(createdPayment.late_fee_included),
+          recordedBy: createdPayment.recorded_by,
+          remarks: createdPayment.remarks,
+        }
+      : { id: paymentId, amountPaid: paymentAmount, paymentDate, paymentMode: mode };
+
+    await notifyMaintenancePaymentConfirmed({ payment: formattedPayment, due: formattedDue });
+
     return {
-      payment: createdPayment
-        ? {
-            id: createdPayment.id,
-            dueId: createdPayment.due_id,
-            familyId: createdPayment.family_id,
-            amountPaid: Number(createdPayment.amount_paid),
-            paymentDate: createdPayment.payment_date,
-            paymentMode: createdPayment.payment_mode,
-            referenceNumber: createdPayment.reference_number,
-            isLatePayment: Boolean(createdPayment.is_late_payment),
-            lateFeeIncluded: Number(createdPayment.late_fee_included),
-            recordedBy: createdPayment.recorded_by,
-            remarks: createdPayment.remarks,
-          }
-        : { id: paymentId },
-      due: formatDue(updatedDue),
+      payment: formattedPayment,
+      due: formattedDue,
     };
   } catch (error) {
     await connection.rollback();

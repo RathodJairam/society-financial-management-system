@@ -1,8 +1,10 @@
 import {
   generateActualPrediction,
+  getActualVsPredicted,
   getExpenseDataQualitySummary,
   getHistoricalMonthlyReport,
   getLatestPrediction,
+  getModelComparison,
   getPredictionHistory,
 } from '../services/prediction.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -59,6 +61,24 @@ export const fetchPredictionHistory = asyncHandler(async (req, res) => {
   const page = req.query.page ? Number(req.query.page) : 1;
   const limit = req.query.limit ? Number(req.query.limit) : 20;
   const data = await getPredictionHistory({ page, limit });
+  res.status(200).json({
+    success: true,
+    data,
+  });
+});
+
+export const fetchModelComparison = asyncHandler(async (req, res) => {
+  const runId = typeof req.query.runId === 'string' && req.query.runId.trim() !== '' ? req.query.runId.trim() : null;
+  const data = await getModelComparison({ runId });
+  res.status(200).json({
+    success: true,
+    data,
+  });
+});
+
+export const fetchActualVsPredicted = asyncHandler(async (req, res) => {
+  const limit = req.query.limit ? Math.min(100, Math.max(1, Number(req.query.limit))) : 24;
+  const data = await getActualVsPredicted({ limit });
   res.status(200).json({
     success: true,
     data,

@@ -11,6 +11,10 @@ import {
 import { createAuditLog } from '../models/audit.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getFinancialYear } from '../utils/financialYear.js';
+import {
+  notifyActivityDecision,
+  notifyActivitySubmitted,
+} from './notification.service.js';
 
 function toDateOnlyString(val) {
   if (!val) return null;
@@ -96,7 +100,9 @@ export async function createActivity(payload, actor) {
 
     await connection.commit();
     const created = await findActivityById(id);
-    return formatActivity(created);
+    const formatted = formatActivity(created);
+    await notifyActivitySubmitted(formatted);
+    return formatted;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -235,7 +241,9 @@ export async function updateActivity(id, payload, actor) {
 
     await connection.commit();
     const updated = await findActivityById(id);
-    return formatActivity(updated);
+    const formatted = formatActivity(updated);
+    await notifyActivityDecision(formatted, decision, actor.id);
+    return formatted;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -287,7 +295,9 @@ async function decideActivity(id, decision, remarks, actor) {
 
     await connection.commit();
     const updated = await findActivityById(id);
-    return formatActivity(updated);
+    const formatted = formatActivity(updated);
+    await notifyActivityDecision(formatted, decision, actor.id);
+    return formatted;
   } catch (error) {
     await connection.rollback();
     throw error;
@@ -337,7 +347,9 @@ export async function changeActivityStatus(id, status, actor) {
 
     await connection.commit();
     const updated = await findActivityById(id);
-    return formatActivity(updated);
+    const formatted = formatActivity(updated);
+    await notifyActivityDecision(formatted, decision, actor.id);
+    return formatted;
   } catch (error) {
     await connection.rollback();
     throw error;

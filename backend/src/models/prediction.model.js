@@ -278,3 +278,122 @@ export async function getPredictionRunHistory({ limit = 20, offset = 0 } = {}) {
     total: Number(countRow?.total || 0),
   };
 }
+
+/**
+ * Persists model comparison / evaluation metrics for a forecast run.
+ */
+export async function insertModelEvaluationRows(rows, connection = pool) {
+  if (!rows.length) return 0;
+
+  const values = rows.map((r) => [
+    r.runId,
+    r.modelName,
+    r.modelVersion,
+    r.categoryId ?? null,
+    r.mae ?? null,
+    r.rmse ?? null,
+    r.mape ?? null,
+    r.trainMonths ?? 0,
+    r.testMonths ?? 0,
+    r.isBaseline ? 1 : 0,
+    r.notes ?? null,
+  ]);
+
+  const [result] = await connection.query(
+    `INSERT INTO ai_model_evaluations (
+       run_id,
+       model_name,
+       model_version,
+       category_id,
+       mae,
+       rmse,
+       mape,
+       train_months,
+       test_months,
+       is_baseline,
+       notes
+     ) VALUES ?`,
+    [values]
+  );
+
+  return result.affectedRows;
+}
+
+/**
+ * Returns persisted model evaluations for the latest (or specified) run_id.
+ */
+export async function getLatestModelEvaluations(runId = null) {
+  let targetRunId = runId;
+  if (!targetRunId) {
+    const [latest] = await pool.query(
+      `SELECT run_id FROM ai_model_evaluations ORDER BY evaluated_at DESC, id DESC LIMIT 1`
+    );
+    targetRunId = latest[0]?.run_id || null;
+  }
+  if (!targetRunId) return { runId: null, rows: [] };
+
+  const [rows] = await pool.query(
+    `SELECT
+       id,
+       run_id,
+       model_name,
+       model_version,
+       category_id,
+       mae,
+       rmse,
+       mape,
+       train_months,
+       test_months,
+       is_baseline,
+       notes,
+       evaluated_at
+     FROM ai_model_evaluations
+     WHERE run_id = ?
+     ORDER BY mae ASC, id ASC`,
+    [targetRunId]
+  );
+
+  return { runId: targetRunId, rows };
+}
+
+/**
+ * Compares persisted total-level predictions (category_id IS NULL) for completed months
+ * against finalized actual recorded expenses in the expenses table.
+ */
+export async function getCompletedPredictionsWithActuals({ limit = 24 } = {}) {
+  const [rows] = await pool.query(
+    `SELECT
+       ep.id,
+       ep.run_id,
+       ep.target_year,
+       ep.target_month,
+       ep.financial_year,
+       ep.horizon_months,
+       ep.predicted_amount,
+       ep.model_name,
+       ep.model_version,
+       ep.confidence_level,
+       ep.generated_at,
+       COALESCE(act.actual_amount, 0.00) AS actual_amount,
+       COALESCE(act.expense_count, 0) AS actual_expense_count
+     FROM expense_predictions ep
+     LEFT JOIN (
+       SELECT
+         expense_year,
+         expense_month,
+         SUM(amount_paid) AS actual_amount,
+         COUNT(*) AS expense_count
+       FROM expenses
+       GROUP BY expense_year, expense_month
+     ) act
+       ON act.expense_year = ep.target_year
+      AND act.expense_month = ep.target_month
+     WHERE ep.category_id IS NULL
+       AND LAST_DAY(STR_TO_DATE(CONCAT(ep.target_year, '-', LPAD(ep.target_month, 2, '0'), '-01'), '%Y-%m-%d')) < CURDATE()
+     ORDER BY ep.target_year DESC, ep.target_month DESC, ep.generated_at DESC
+     LIMIT ?`,
+    [Number(limit)]
+  );
+
+  return rows;
+}

@@ -103,3 +103,206 @@ export async function callAiPredict({ records, horizonMonths, dataSource = 'ACTU
     clearTimeout(timer);
   }
 }
+
+const VALID_ANOMALY_SUFFICIENCY = ['INSUFFICIENT_DATA', 'EXPLORATORY', 'SUFFICIENT'];
+
+export function validateAiAnomaliesResponse(payload) {
+  if (!payload || typeof payload !== 'object' || payload.success !== true) {
+    throw new ApiError(502, 'Invalid response received from AI anomaly detection service');
+  }
+  if (payload.data_source !== 'ACTUAL') {
+    throw new ApiError(502, 'AI anomaly service returned non-production data source');
+  }
+  if (!VALID_ANOMALY_SUFFICIENCY.includes(payload.overall_sufficiency)) {
+    throw new ApiError(502, 'AI anomaly service returned invalid overall_sufficiency');
+  }
+  if (!Array.isArray(payload.anomalies) || !Array.isArray(payload.category_summaries)) {
+    throw new ApiError(502, 'AI anomaly service response is missing required arrays');
+  }
+  return payload;
+}
+
+/**
+ * Calls internal FastAPI POST /analyze/anomalies with X-Internal-API-Key and timeout protection.
+ */
+export async function callAiAnomalies(
+  { expenses, targetFinancialYear = null, dataSource = 'ACTUAL' },
+  fetchImpl = fetch
+) {
+  if (!config.aiInternalApiKey || config.aiInternalApiKey.trim() === '') {
+    throw new ApiError(503, 'AI prediction service authentication is not configured');
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = config.aiRequestTimeoutMs || 10000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(`${config.aiServiceUrl}/analyze/anomalies`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-API-Key': config.aiInternalApiKey,
+      },
+      body: JSON.stringify({
+        expenses,
+        target_financial_year: targetFinancialYear,
+        data_source: dataSource,
+      }),
+      signal: controller.signal,
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new ApiError(502, 'AI service rejected internal authentication');
+    }
+    if (!response.ok) {
+      throw new ApiError(502, `AI anomaly service returned HTTP ${response.status}`);
+    }
+
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ApiError(502, 'AI anomaly service returned invalid JSON');
+    }
+
+    return validateAiAnomaliesResponse(body);
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new ApiError(504, 'AI anomaly service request timed out');
+    }
+    throw new ApiError(503, 'AI anomaly service is currently unavailable');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+const VALID_MAINTENANCE_STATUSES = ['READY', 'EXPLORATORY', 'INSUFFICIENT_DATA'];
+
+export function validateAiMaintenanceForecastResponse(payload) {
+  if (!payload || typeof payload !== 'object' || payload.success !== true) {
+    throw new ApiError(502, 'Invalid response received from AI maintenance forecast service');
+  }
+  if (payload.data_source !== 'ACTUAL') {
+    throw new ApiError(502, 'AI maintenance forecast service returned non-production data source');
+  }
+  if (!VALID_MAINTENANCE_STATUSES.includes(payload.forecast_status)) {
+    throw new ApiError(502, 'AI maintenance forecast service returned invalid forecast_status');
+  }
+  return payload;
+}
+
+/**
+ * Calls internal FastAPI POST /analyze/maintenance-forecast with X-Internal-API-Key and timeout.
+ */
+export async function callAiMaintenanceForecast(
+  { periods, targetFinancialYear = null, missingPeriodsCount = 0, expectedMonthlyDue = null, dataSource = 'ACTUAL' },
+  fetchImpl = fetch
+) {
+  if (!config.aiInternalApiKey || config.aiInternalApiKey.trim() === '') {
+    throw new ApiError(503, 'AI prediction service authentication is not configured');
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = config.aiRequestTimeoutMs || 10000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(`${config.aiServiceUrl}/analyze/maintenance-forecast`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-API-Key': config.aiInternalApiKey,
+      },
+      body: JSON.stringify({
+        periods,
+        target_financial_year: targetFinancialYear,
+        missing_periods_count: missingPeriodsCount,
+        expected_monthly_due: expectedMonthlyDue,
+        data_source: dataSource,
+      }),
+      signal: controller.signal,
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new ApiError(502, 'AI service rejected internal authentication');
+    }
+    if (!response.ok) {
+      throw new ApiError(502, `AI maintenance forecast service returned HTTP ${response.status}`);
+    }
+
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ApiError(502, 'AI maintenance forecast service returned invalid JSON');
+    }
+
+    return validateAiMaintenanceForecastResponse(body);
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new ApiError(504, 'AI maintenance forecast service request timed out');
+    }
+    throw new ApiError(503, 'AI maintenance forecast service is currently unavailable');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Calls internal FastAPI POST /evaluate with X-Internal-API-Key and timeout.
+ */
+export async function callAiEvaluate({ records, dataSource = 'ACTUAL' }, fetchImpl = fetch) {
+  if (!config.aiInternalApiKey || config.aiInternalApiKey.trim() === '') {
+    throw new ApiError(503, 'AI prediction service authentication is not configured');
+  }
+
+  const controller = new AbortController();
+  const timeoutMs = config.aiRequestTimeoutMs || 10000;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetchImpl(`${config.aiServiceUrl}/evaluate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Internal-API-Key': config.aiInternalApiKey,
+      },
+      body: JSON.stringify({
+        records,
+        data_source: dataSource,
+      }),
+      signal: controller.signal,
+    });
+
+    if (response.status === 401 || response.status === 403) {
+      throw new ApiError(502, 'AI service rejected internal authentication');
+    }
+    if (!response.ok) {
+      throw new ApiError(502, `AI evaluation service returned HTTP ${response.status}`);
+    }
+
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      throw new ApiError(502, 'AI evaluation service returned invalid JSON');
+    }
+
+    if (!body || body.success !== true || !Array.isArray(body.models)) {
+      throw new ApiError(502, 'AI evaluation service returned malformed response');
+    }
+
+    return body;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err?.name === 'AbortError') {
+      throw new ApiError(504, 'AI evaluation service request timed out');
+    }
+    throw new ApiError(503, 'AI evaluation service is currently unavailable');
+  } finally {
+    clearTimeout(timer);
+  }
+}

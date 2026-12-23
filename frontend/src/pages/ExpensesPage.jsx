@@ -179,13 +179,13 @@ export function ExpensesPage() {
 
   // Pay Modal
   const [payTarget, setPayTarget] = useState(null);
-  const [payForm, setPayForm] = useState({
+  const [payForm, setPayForm] = useState(() => ({
     amountPaid: '',
     paymentDate: new Date().toISOString().slice(0, 10),
     paymentMode: 'BANK_TRANSFER',
     paymentReference: '',
     remarks: '',
-  });
+  }));
   const [payError, setPayError] = useState('');
   const [paySaving, setPaySaving] = useState(false);
 

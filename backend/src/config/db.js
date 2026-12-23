@@ -15,8 +15,16 @@ const pool = mysql.createPool({
   queueLimit: 0,
   enableKeepAlive: true,
   keepAliveInitialDelay: 0,
+  connectTimeout: config.db.connectTimeoutMs,
   // Allow RSA public key retrieval for caching_sha2_password in local development only
   allowPublicKeyRetrieval: config.nodeEnv === 'development',
+  ...(config.db.ssl
+    ? {
+        ssl: {
+          rejectUnauthorized: config.db.sslRejectUnauthorized,
+        },
+      }
+    : {}),
 });
 
 /**

@@ -29,6 +29,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { PageContainer } from '../components/common/PageContainer';
+import { ExportStatementsPanel } from '../components/reports/ExportStatementsPanel';
 import { Card } from '../components/ui/Card';
 import {
   fetchBudgetAnalytics,
@@ -295,6 +296,8 @@ export function ReportsPage() {
         </div>
       }
     >
+      <ExportStatementsPanel selectedFy={selectedFy} />
+
       {/* Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 overflow-x-auto print:hidden">
         {[

@@ -41,6 +41,32 @@ def compute_mape(actuals: list[float], preds: list[float]) -> tuple[float | None
     return round(mape_val, 2), note
 
 
+def compute_smape(actuals: list[float], preds: list[float]) -> float | None:
+    """Computes symmetric MAPE safely without zero-division."""
+    if not actuals:
+        return None
+    a_arr = np.array(actuals, dtype=float)
+    p_arr = np.array(preds, dtype=float)
+    denom = np.abs(a_arr) + np.abs(p_arr)
+    nonzero = denom != 0.0
+    if not nonzero.any():
+        return 0.0
+    val = float(np.mean(2.0 * np.abs(p_arr[nonzero] - a_arr[nonzero]) / denom[nonzero]) * 100.0)
+    return round(val, 2)
+
+
+def compute_wape(actuals: list[float], preds: list[float]) -> float | None:
+    """Computes Weighted Absolute Percentage Error safely."""
+    if not actuals:
+        return None
+    a_arr = np.array(actuals, dtype=float)
+    p_arr = np.array(preds, dtype=float)
+    total_actual = float(np.sum(np.abs(a_arr)))
+    if total_actual == 0.0:
+        return None
+    return round(float(np.sum(np.abs(a_arr - p_arr)) / total_actual * 100.0), 2)
+
+
 @dataclass
 class EvaluationOutput:
     series_label: str
@@ -142,19 +168,38 @@ def evaluate_series(
     best_name: str | None = None
     best_mae = float("inf")
 
+    first_train_row = timeline.iloc[observed_positions[0]]
+    last_train_row = timeline.iloc[observed_positions[effective_min_train - 1]]
+    first_test_row = timeline.iloc[test_positions[0]]
+    last_test_row = timeline.iloc[test_positions[-1]]
+    training_period = (
+        f"{int(first_train_row['expense_year'])}-{int(first_train_row['expense_month']):02d} to "
+        f"{int(last_train_row['expense_year'])}-{int(last_train_row['expense_month']):02d}"
+    )
+    evaluation_period = (
+        f"{int(first_test_row['expense_year'])}-{int(first_test_row['expense_month']):02d} to "
+        f"{int(last_test_row['expense_year'])}-{int(last_test_row['expense_month']):02d}"
+    )
+
     for model in candidates:
         entry = model_results[model.name]
         mae = compute_mae(entry["actuals"], entry["preds"])
         rmse = compute_rmse(entry["actuals"], entry["preds"])
         mape, mape_note = compute_mape(entry["actuals"], entry["preds"])
+        smape = compute_smape(entry["actuals"], entry["preds"])
+        wape = compute_wape(entry["actuals"], entry["preds"])
         metrics_list.append(
             {
                 "model_name": model.name,
                 "mae": mae,
                 "rmse": rmse,
                 "mape": mape,
+                "smape": smape,
+                "wape": wape,
                 "mape_note": mape_note,
                 "windows_evaluated": len(entry["actuals"]),
+                "training_period": training_period,
+                "evaluation_period": evaluation_period,
                 "is_baseline": model.is_baseline,
                 "is_selected": False,
             }

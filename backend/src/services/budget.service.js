@@ -11,6 +11,7 @@ import {
 } from '../models/budget.model.js';
 import { findCategoryById } from '../models/expense.model.js';
 import { ApiError } from '../utils/ApiError.js';
+import { invalidateCacheByPrefix } from '../utils/memoryCache.js';
 
 function calculateUtilizationMetrics(allocatedAmount, actualRecordedExpenses) {
   const allocated = Number(Number(allocatedAmount).toFixed(2));
@@ -84,6 +85,7 @@ export async function createBudget(payload, actor) {
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     const created = await findBudgetById(id);
     return formatBudget(created);
   } catch (error) {
@@ -159,6 +161,7 @@ export async function updateBudget(id, payload, actor) {
     );
 
     await connection.commit();
+    invalidateCacheByPrefix('dashboard:');
     const updated = await findBudgetById(id);
     return formatBudget(updated);
   } catch (error) {

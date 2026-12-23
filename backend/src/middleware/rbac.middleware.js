@@ -1,3 +1,4 @@
+import { createAuditLog } from '../models/audit.model.js';
 import { findUserById } from '../models/auth.model.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -26,6 +27,18 @@ export function authorizeRoles(...allowedRoles) {
     req.user.roleId = user.role_id;
 
     if (!allowedRoles.includes(user.role_name)) {
+      await createAuditLog({
+        userId: user.id,
+        action: 'ACCESS_DENIED',
+        entityType: 'rbac',
+        entityId: user.id,
+        newValues: {
+          role: user.role_name,
+          method: req.method,
+          path: req.originalUrl,
+        },
+        ipAddress: req.ip || null,
+      }).catch(() => {});
       throw new ApiError(403, 'Forbidden: you do not have permission to access this resource');
     }
 

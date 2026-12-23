@@ -66,6 +66,43 @@ class CategoryForecastResult(BaseModel):
     monthly_forecasts: list[MonthlyForecastPoint]
 
 
+class ModelEvaluationMetric(BaseModel):
+    model_name: str
+    mae: float | None
+    rmse: float | None
+    mape: float | None
+    smape: float | None = None
+    wape: float | None = None
+    mape_note: str | None = None
+    windows_evaluated: int
+    training_period: str | None = None
+    evaluation_period: str | None = None
+    is_baseline: bool
+    is_selected: bool
+
+
+class ExplanationFactor(BaseModel):
+    factor: str
+    direction: str
+    detail: str
+
+
+class ForecastExplanation(BaseModel):
+    summary: str
+    historical_average: float | None = None
+    recent_3m_average: float | None = None
+    recent_change_percent: float | None = None
+    top_categories: list[dict] = Field(default_factory=list)
+    factors: list[ExplanationFactor] = Field(default_factory=list)
+
+
+class ModelComparisonSummary(BaseModel):
+    selected_model: str
+    selection_reason: str
+    windows_evaluated: int
+    models: list[ModelEvaluationMetric] = Field(default_factory=list)
+
+
 class PredictResponse(BaseModel):
     success: bool = True
     data_source: DataSourceLabel
@@ -83,17 +120,8 @@ class PredictResponse(BaseModel):
     categories: list[CategoryForecastResult]
     warnings: list[str]
     limitations: list[str]
-
-
-class ModelEvaluationMetric(BaseModel):
-    model_name: str
-    mae: float | None
-    rmse: float | None
-    mape: float | None
-    mape_note: str | None = None
-    windows_evaluated: int
-    is_baseline: bool
-    is_selected: bool
+    explanation: ForecastExplanation | None = None
+    model_comparison: ModelComparisonSummary | None = None
 
 
 class EvaluateResponse(BaseModel):
@@ -112,3 +140,110 @@ class EvaluateResponse(BaseModel):
     validation_method: str
     models: list[ModelEvaluationMetric]
     warnings: list[str]
+
+
+class AnomalyExpenseItem(BaseModel):
+    expense_id: int = Field(..., gt=0)
+    category_id: int = Field(..., gt=0)
+    category_name: str = Field(..., min_length=1, max_length=120)
+    amount_paid: float = Field(..., gt=0)
+    payment_date: str = Field(..., min_length=4, max_length=32)
+    financial_year: str = Field(..., min_length=4, max_length=16)
+    is_recurring: bool = False
+
+
+class AnomalyAnalyzeRequest(BaseModel):
+    expenses: list[AnomalyExpenseItem]
+    target_financial_year: str | None = None
+    data_source: DataSourceLabel = Field(default="ACTUAL")
+
+
+class DetectedAnomaly(BaseModel):
+    expense_id: int
+    category_id: int
+    category_name: str
+    payment_date: str
+    financial_year: str
+    is_recurring: bool
+    expense_amount: float
+    median_amount: float
+    mad_amount: float
+    modified_z_score: float | None
+    detection_method: str
+    severity: Literal["LOW", "MEDIUM", "HIGH"]
+    confidence_level: Literal["INSUFFICIENT", "LOW", "MEDIUM"]
+    explanation: str
+    recommended_action: str
+    evidence: dict
+
+
+class CategoryAnomalySummary(BaseModel):
+    category_id: int
+    category_name: str
+    comparison_group: str
+    observations_count: int
+    sufficiency_status: Literal["INSUFFICIENT_DATA", "EXPLORATORY", "SUFFICIENT"]
+    confidence_level: Literal["INSUFFICIENT", "LOW", "MEDIUM"]
+    median_amount: float | None
+    mad_amount: float | None
+    anomalies_detected: int
+    note: str
+
+
+class AnomalyAnalyzeResponse(BaseModel):
+    success: bool = True
+    data_source: DataSourceLabel
+    target_financial_year: str | None
+    total_historical_analyzed: int
+    total_in_target_fy: int
+    anomalies_count: int
+    overall_sufficiency: Literal["INSUFFICIENT_DATA", "EXPLORATORY", "SUFFICIENT"]
+    anomalies: list[DetectedAnomaly]
+    category_summaries: list[CategoryAnomalySummary]
+    warnings: list[str]
+    limitations: list[str]
+
+
+class MaintenancePeriodInput(BaseModel):
+    billing_year: int = Field(..., ge=2000, le=2100)
+    billing_month: int = Field(..., ge=1, le=12)
+    financial_year: str = Field(..., min_length=4, max_length=16)
+    total_due: float = Field(..., ge=0)
+    total_collected: float = Field(..., ge=0)
+    total_outstanding: float = Field(..., ge=0)
+    payment_count: int = Field(default=0, ge=0)
+    late_payment_count: int = Field(default=0, ge=0)
+    is_complete_period: bool = True
+
+
+class MaintenanceForecastRequest(BaseModel):
+    periods: list[MaintenancePeriodInput]
+    target_financial_year: str | None = None
+    missing_periods_count: int = Field(default=0, ge=0)
+    expected_monthly_due: float | None = Field(default=None, ge=0)
+    data_source: DataSourceLabel = Field(default="ACTUAL")
+
+
+class MaintenanceForecastResponse(BaseModel):
+    success: bool = True
+    data_source: DataSourceLabel
+    target_financial_year: str | None
+    forecast_status: Literal["READY", "EXPLORATORY", "INSUFFICIENT_DATA"]
+    confidence_level: Literal["INSUFFICIENT", "LOW", "MEDIUM"]
+    complete_periods_count: int
+    total_periods_count: int
+    missing_periods_count: int
+    total_dues: float
+    total_collected: float
+    total_outstanding: float
+    collection_ratio: float | None
+    collection_rate_percent: float | None
+    late_payment_ratio: float | None
+    late_payment_rate_percent: float | None
+    estimated_next_month_collection: float | None
+    estimated_outstanding_recovery: float | None
+    assumptions: list[str]
+    explanation: str
+    evidence: dict
+    warnings: list[str]
+    limitations: list[str]

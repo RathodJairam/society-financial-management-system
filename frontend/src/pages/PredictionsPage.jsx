@@ -26,11 +26,19 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { PageContainer } from '../components/common/PageContainer';
 import { Toast } from '../components/common/Toast';
+import { ActualVsPredicted } from '../components/predictions/ActualVsPredicted';
+import { ExpenseForecastChart } from '../components/predictions/ExpenseForecastChart';
+import { ForecastHorizonSelector } from '../components/predictions/ForecastHorizonSelector';
+import { ModelComparison } from '../components/predictions/ModelComparison';
+import { PredictionExplanation } from '../components/predictions/PredictionExplanation';
+import { PredictionHistory } from '../components/predictions/PredictionHistory';
 import { Card } from '../components/ui/Card';
 import { useAuth } from '../context/AuthContext';
 import {
+  fetchActualVsPredicted,
   fetchHistoricalMonthlyExpenses,
   fetchLatestPrediction,
+  fetchModelComparison,
   fetchPredictionDataSummary,
   fetchPredictionHistory,
   generatePrediction,
@@ -80,6 +88,9 @@ export function PredictionsPage() {
   const [historyPage, setHistoryPage] = useState(1);
 
   const [lastGenerateResponse, setLastGenerateResponse] = useState(null);
+  const [modelComparison, setModelComparison] = useState(null);
+  const [actualVsPredicted, setActualVsPredicted] = useState(null);
+  const [historyHorizonFilter, setHistoryHorizonFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
@@ -89,11 +100,13 @@ export function PredictionsPage() {
     setLoading(true);
     setError('');
     try {
-      const [sumRes, histRes, latRes, runRes] = await Promise.all([
+      const [sumRes, histRes, latRes, runRes, compRes, avpRes] = await Promise.all([
         fetchPredictionDataSummary(),
         fetchHistoricalMonthlyExpenses(),
         fetchLatestPrediction(selectedHorizon),
         fetchPredictionHistory({ page: selectedPage, limit: 10 }),
+        fetchModelComparison().catch(() => null),
+        fetchActualVsPredicted(24).catch(() => null),
       ]);
       setDataSummary(sumRes?.data || null);
       setHistorical(histRes?.data || null);
@@ -101,6 +114,8 @@ export function PredictionsPage() {
       setHistory(
         runRes?.data || { runs: [], pagination: { page: selectedPage, limit: 10, total: 0, totalPages: 0 } }
       );
+      setModelComparison(compRes?.data || null);
+      setActualVsPredicted(avpRes?.data || null);
     } catch (err) {
       setError(err?.message || 'Unable to load AI prediction data.');
     } finally {
@@ -131,12 +146,33 @@ export function PredictionsPage() {
           message: res?.message || 'Actual historical data is insufficient; no forecast was saved.',
         });
       }
-      const [latRes, runRes] = await Promise.all([
+      const [latRes, runRes, compRes, avpRes] = await Promise.all([
         fetchLatestPrediction(horizon),
         fetchPredictionHistory({ page: 1, limit: 10 }),
+        fetchModelComparison().catch(() => null),
+        fetchActualVsPredicted(24).catch(() => null),
       ]);
       setLatest(latRes?.data || null);
       setHistory(runRes?.data || { runs: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 } });
+      if (payload?.modelComparison) {
+        setModelComparison({
+          source: 'LIVE_EVALUATION',
+          selectedModel: payload.modelComparison.selected_model,
+          selectionReason: payload.modelComparison.selection_reason,
+          models: (payload.modelComparison.models || []).map((m) => ({
+            modelName: m.model_name,
+            mae: m.mae,
+            rmse: m.rmse,
+            mape: m.mape,
+            testMonths: m.windows_evaluated,
+            isBaseline: m.is_baseline,
+            isSelected: m.is_selected,
+          })),
+        });
+      } else if (compRes?.data) {
+        setModelComparison(compRes.data);
+      }
+      if (avpRes?.data) setActualVsPredicted(avpRes.data);
       setHistoryPage(1);
     } catch (err) {
       const msg = err?.message || 'Failed to generate prediction.';
@@ -601,6 +637,47 @@ export function PredictionsPage() {
               </span>
             </div>
           )}
+
+          {/* Phase 9.2: Advanced Forecast Chart, Model Comparison, Explainable AI & Actual vs Predicted */}
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+              <span className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Forecast Controls
+              </span>
+              <ForecastHorizonSelector
+                horizon={horizon}
+                onHorizonChange={setHorizon}
+                canGenerate={canGenerate}
+                generating={generating}
+                onGenerate={handleGenerate}
+              />
+            </div>
+
+            <ExpenseForecastChart
+              historicalMonths={(historical?.series || []).filter(
+                (pt) => pt.dataStatus === 'RECORDED' && pt.totalAmount !== null
+              )}
+              forecastPoints={
+                latest?.monthlyTotals?.length
+                  ? latest.monthlyTotals
+                  : lastGenerateResponse?.monthlyTotals || []
+              }
+            />
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+              <ModelComparison comparison={modelComparison} />
+              <PredictionExplanation explanation={lastGenerateResponse?.explanation || null} />
+            </div>
+
+            <ActualVsPredicted analysis={actualVsPredicted} />
+
+            <PredictionHistory
+              history={history}
+              horizonFilter={historyHorizonFilter}
+              onHorizonFilterChange={setHistoryHorizonFilter}
+              onPageChange={setHistoryPage}
+            />
+          </div>
         </>
       )}
     </PageContainer>

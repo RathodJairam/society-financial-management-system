@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import {
   createPredictionRun,
+  fetchActualVsPredicted,
   fetchDataSummary,
   fetchHistoricalMonthly,
   fetchLatestPrediction,
+  fetchModelComparison,
   fetchPredictionHistory,
 } from '../controllers/prediction.controller.js';
 import { authenticate } from '../middleware/auth.middleware.js';
@@ -31,6 +33,8 @@ router.get('/data-summary', canViewPredictionData, fetchDataSummary);
 router.get('/historical-monthly', canViewPredictionData, validateHistoricalMonthlyQuery, fetchHistoricalMonthly);
 router.get('/latest', canViewPredictionData, validateLatestPredictionQuery, fetchLatestPrediction);
 router.get('/history', canViewPredictionData, validatePredictionHistoryQuery, fetchPredictionHistory);
+router.get('/model-comparison', canViewPredictionData, fetchModelComparison);
+router.get('/actual-vs-predicted', canViewPredictionData, fetchActualVsPredicted);
 
 // Generate endpoint (ADMIN, TREASURER only)
 router.post('/generate', requireAdminOrTreasurer, validateGeneratePrediction, createPredictionRun);
